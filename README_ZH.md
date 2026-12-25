@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
-    <img src="docs/images/spark-demo.gif" width="260" alt="Spark 实机演示预览" />
+    <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.gif" width="260" alt="Spark 实机演示预览" />
   </a>
 </p>
 
@@ -40,7 +40,7 @@
 
 | 睡眠待机（EN） | 自我介绍与蓝眼思考（ZH） | 轻点摸头互动 | 设置与音色预设 | 十字遥控盘与动作 |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/main-en.png" width="180" alt="英文主界面" /> | <img src="docs/images/intro-zh.png" width="180" alt="中文自我介绍与思考表情" /> | <img src="docs/images/tap-to-pet.png" width="180" alt="摸头笑眼互动" /> | <img src="docs/images/settings.png" width="180" alt="双语设置与音色预设" /> | <img src="docs/images/remote-dpad.png" width="180" alt="方向遥控与动作网格" /> |
+| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="180" alt="英文主界面" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="180" alt="中文自我介绍与思考表情" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="180" alt="摸头笑眼互动" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="180" alt="双语设置与音色预设" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="180" alt="方向遥控与动作网格" /> |
 
 ## 核心特性
 

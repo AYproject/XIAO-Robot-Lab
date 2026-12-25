@@ -31,7 +31,7 @@
 
 <p align="center">
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
-    <img src="docs/images/spark-demo.gif" width="260" alt="Spark live demo preview" />
+    <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.gif" width="260" alt="Spark live demo preview" />
   </a>
 </p>
 
@@ -51,7 +51,7 @@ Most old smartphones still pack an OLED display, dual cameras, dual mics, a spea
 
 | Sleeping Stage (EN) | Identity & Thinking Eyes (ZH) | Tap-to-Pet Reaction | Settings & Voice Presets | Smooth D-Pad & Actions |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/main-en.png" width="180" alt="Main OLED stage in English" /> | <img src="docs/images/intro-zh.png" width="180" alt="Spark self-introduction and thinking eyes" /> | <img src="docs/images/tap-to-pet.png" width="180" alt="Tap-to-pet happy reaction" /> | <img src="docs/images/settings.png" width="180" alt="Settings with bilingual toggle and voice presets" /> | <img src="docs/images/remote-dpad.png" width="180" alt="Directional remote and preset action grid" /> |
+| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="180" alt="Main OLED stage in English" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="180" alt="Spark self-introduction and thinking eyes" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="180" alt="Tap-to-pet happy reaction" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="180" alt="Settings with bilingual toggle and voice presets" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="180" alt="Directional remote and preset action grid" /> |
 
 ## Features
 
