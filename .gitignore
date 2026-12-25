@@ -15,6 +15,10 @@ local.properties
 signing.properties
 .env
 
+# Firmware local config
+firmware/robot_firmware/sdkconfig
+firmware/robot_firmware/sdkconfig.old
+
 # IDE / OS
 .idea/
 *.iml

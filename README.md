@@ -8,11 +8,11 @@
 <p>
   <a href="./README_ZH.md">中文文档</a> •
   <a href="#demo">Demo</a> •
+  <a href="#downloads">Downloads</a> •
+  <a href="#hardware">Hardware</a> •
   <a href="#features">Features</a> •
   <a href="#screenshots">Screenshots</a> •
-  <a href="#architecture">Architecture</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#ble-protocol-summary">Protocol</a>
+  <a href="#quick-start">Quick Start</a>
 </p>
 
 <p>
@@ -38,6 +38,31 @@
 <p align="center">
   <strong>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">Watch full 1m 24s HD demo video with audio (720p MP4)</a></strong>
 </p>
+
+## Downloads
+
+Grab prebuilt binaries from the **[v1.0.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.0)** — no compiler required:
+
+| Artifact | Description | Size |
+| :--- | :--- | :---: |
+| **[`XIAO-Robot-Lab-v1.0.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/XIAO-Robot-Lab-v1.0.0.apk)** | Android companion app (API 26+, ready to install) | ~18 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/xiao_motor_firmware.bin)** | ESP32-S3 robot firmware (`V1+M1+M2`, Anti-Stall PID, `production` board) | 683 KB |
+| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
+
+## Hardware
+
+Built on the open, modular **[Seeed Studio XIAO Robot Kit](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)** ([Getting Started Wiki](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)):
+
+<p align="center">
+  <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">
+    <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/xiao-robot-kit.jpg" width="560" alt="Seeed Studio XIAO Robot Kit" />
+  </a>
+</p>
+
+- **Controller**: XIAO ESP32-S3 Plus (dual-core LX7 @ 240 MHz, 8 MB PSRAM, 16 MB Flash, Wi-Fi + BLE 5.0)
+- **All-in-One Carrier Board**: 2× GC9112 H-bridge motor drivers, 4× PWM servo ports, onboard **LSM6DS3TR-C** 6-axis IMU, 2S 7.4 V LiPo charging & power switch, Grove expansion (`I2C` / `UART` / `RGB`)
+- **Actuators Included**: 2× N20 encoder-geared DC motors, 2× Feetech FT1190M metal-gear servos, wheels & ball casters
+- **Links**: **[Buy on Seeed Studio](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)** • **[Official Wiki](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)** • **[Firmware Source (`firmware/`)](./firmware/)**
 
 ## Why XIAO Robot Lab?
 
@@ -132,7 +157,17 @@ app/src/main/java/com/ayproject/xiaorobotphone/
 - An Android 8.0+ (API 26+) phone with BLE, microphone, and camera (tested on Huawei Nova 7, HarmonyOS 4.2 / API 31)
 - A **XIAO Robot Kit** running Sticky-compatible BLE firmware (`V1`, optionally `M1`/`M2` extensions)
 
-### Build & Install
+### Flash Robot Firmware (ESP32-S3)
+
+Flash the prebuilt `xiao_motor_firmware.bin` (app partition at `0x10000`, `production` board profile, SHA-256 `79D71536...965B157`) with `esptool`:
+
+```bash
+esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin
+```
+
+Or build from source in [`firmware/`](./firmware/) using **ESP-IDF `v6.0.2`** (`IDF_TARGET=esp32s3`, `STICKY_ROBOT_PROFILE=production`). See [`firmware/BASELINE.md`](./firmware/BASELINE.md) for upstream attribution and changes.
+
+### Build & Install Android App
 
 1. Open this folder directly in **Android Studio** and click **Run**, or build via CLI:
    ```bash

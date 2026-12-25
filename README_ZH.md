@@ -8,10 +8,11 @@
 <p>
   <a href="./README.md">English</a> •
   <a href="#实机演示">实机演示</a> •
+  <a href="#下载安装">下载安装</a> •
+  <a href="#硬件套件">硬件套件</a> •
   <a href="#核心特性">核心特性</a> •
   <a href="#实机截图">实机截图</a> •
-  <a href="#快速开始">快速开始</a> •
-  <a href="#后续规划">后续规划</a>
+  <a href="#快速开始">快速开始</a>
 </p>
 
 </div>
@@ -29,6 +30,31 @@
 <p align="center">
   <strong>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">观看完整 1 分 24 秒高清有声演示视频（720p MP4）</a></strong>
 </p>
+
+## 下载安装
+
+无需编译，直接前往 **[v1.0.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.0)** 下载现成安装包与固件：
+
+| 文件 | 说明 | 大小 |
+| :--- | :--- | :---: |
+| **[`XIAO-Robot-Lab-v1.0.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/XIAO-Robot-Lab-v1.0.0.apk)** | 安卓控制端 APK（Android 8.0+，即装即用） | ~18 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/xiao_motor_firmware.bin)** | ESP32-S3 小车固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
+| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | 完整 1 分 24 秒高清有声演示视频（720×1280） | 8.2 MB |
+
+## 硬件套件
+
+小车基于开源模块化套件 **[Seeed Studio XIAO Robot Kit](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)** 搭建（[官方 Wiki 入门文档](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)）：
+
+<p align="center">
+  <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">
+    <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/xiao-robot-kit.jpg" width="560" alt="Seeed Studio XIAO Robot Kit 套件" />
+  </a>
+</p>
+
+- **主控核心**：XIAO ESP32-S3 Plus（双核 LX7 @ 240 MHz，8 MB PSRAM，16 MB Flash，Wi-Fi + BLE 5.0）
+- **一体化底板**：双路 GC9112 电机驱动、4 路 PWM 舵机接口、板载 **LSM6DS3TR-C** 六轴 IMU、2S 7.4V 锂电充放管理与电源开关、Grove 扩展口（`I2C` / `UART` / `RGB`）
+- **标配执行器**：2× N20 编码器减速电机、2× 飞特 FT1190M 金属齿轮舵机、轮子与万向滚珠
+- **相关链接**：**[Seeed 官方商城](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)** • **[官方 Wiki](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)** • **[小车固件源码（`firmware/`）](./firmware/)**
 
 ## 项目简介
 
@@ -52,7 +78,19 @@
 
 ## 快速开始
 
-1. 用 **Android Studio** 打开仓库根目录（或使用 JDK 17 + Gradle 8.11 + Android SDK 35）：
+### 刷写小车固件（ESP32-S3）
+
+用 `esptool` 将预编译的 `xiao_motor_firmware.bin`（量产板型，SHA-256 `79D71536...965B157`）刷入 `0x10000` 应用分区：
+
+```bash
+esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin
+```
+
+也可基于 [`firmware/`](./firmware/) 使用 **ESP-IDF `v6.0.2`**（`IDF_TARGET=esp32s3`、`STICKY_ROBOT_PROFILE=production`）自行构建，改动说明见 [`firmware/BASELINE.md`](./firmware/BASELINE.md)。
+
+### 安装安卓 App
+
+1. 可直接安装 Release 中的 `XIAO-Robot-Lab-v1.0.0.apk`，或用 **Android Studio** 打开仓库根目录编译：
    ```bash
    gradle :app:assembleDebug
    adb install -r app/build/outputs/apk/debug/app-debug.apk
