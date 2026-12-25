@@ -7,6 +7,7 @@
 
 <p>
   <a href="./README_ZH.md">中文文档</a> •
+  <a href="#demo">Demo</a> •
   <a href="#features">Features</a> •
   <a href="#screenshots">Screenshots</a> •
   <a href="#architecture">Architecture</a> •
@@ -25,6 +26,18 @@
 </div>
 
 ---
+
+## Demo
+
+<p align="center">
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
+    <img src="docs/images/spark-demo.gif" width="260" alt="Spark live demo preview" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">Watch full 1m 24s HD demo video with audio (720p MP4)</a></strong>
+</p>
 
 ## Why XIAO Robot Lab?
 

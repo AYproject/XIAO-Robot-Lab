@@ -7,6 +7,7 @@
 
 <p>
   <a href="./README.md">English</a> •
+  <a href="#实机演示">实机演示</a> •
   <a href="#核心特性">核心特性</a> •
   <a href="#实机截图">实机截图</a> •
   <a href="#快速开始">快速开始</a> •
@@ -16,6 +17,18 @@
 </div>
 
 ---
+
+## 实机演示
+
+<p align="center">
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
+    <img src="docs/images/spark-demo.gif" width="260" alt="Spark 实机演示预览" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">观看完整 1 分 24 秒高清有声演示视频（720p MP4）</a></strong>
+</p>
 
 ## 项目简介
 
