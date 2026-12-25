@@ -39,7 +39,7 @@ private data class LiveFrame(
 )
 
 /**
- * Dual-speed Android CameraX Vision Engine (ZERO GMS):
+ * Dual-speed Android CameraX Vision Engine:
  * - Optional rounded PreviewView binding for FaceTime-style live video-call PiP
  * - Rolling 3-frame JPEG ring buffer (512 px, q=62, 1800 ms) for 0 ms visual attachment
  * - 8x8 luma diff BEFORE stamping translucent spatial ruler onto outgoing JPEG only

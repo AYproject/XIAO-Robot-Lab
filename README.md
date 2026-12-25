@@ -3,7 +3,7 @@
 <h1>XIAO Robot Lab</h1>
 
 <p><strong>Don't recycle your old phone. Give it a body.</strong></p>
-<p>Turn a spare Android phone (even without Google Play Services) into the expressive OLED brain, eyes, ears, and voice of your <strong>XIAO Robot Kit</strong> — meet <strong>Spark</strong>.</p>
+<p>Turn a spare Android phone into the expressive OLED brain, eyes, ears, and voice of your <strong>XIAO Robot Kit</strong> — meet <strong>Spark</strong>.</p>
 
 <p>
   <a href="./README_ZH.md">中文文档</a> •
@@ -18,7 +18,7 @@
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--35)-39E8A0?style=flat-square&logo=android&logoColor=070A10" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.0.21-57B8FF?style=flat-square&logo=kotlin&logoColor=white" />
   <img alt="Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose%20M3-9C7CFF?style=flat-square" />
-  <img alt="Zero GMS" src="https://img.shields.io/badge/GMS-Zero%20Dependency-FFC54F?style=flat-square" />
+  <img alt="On-Device Vision" src="https://img.shields.io/badge/Vision-On--Device%20CameraX-FFC54F?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-ABB5C9?style=flat-square" />
 </p>
 
@@ -32,7 +32,7 @@ Most old smartphones still pack an OLED display, dual cameras, dual mics, a spea
 
 - **Your old Android phone** = Brain, OLED expressive face, vision, voice, planning & safety monitor.
 - **XIAO Robot Kit** = Two-wheel differential chassis, encoders, IMU & dual servo arms over BLE.
-- **Zero Google Play Services (GMS)** = Runs cleanly on Huawei phones (tested on **Huawei Nova 7 / HarmonyOS 4.2, Android 12 compatible layer, API 31**) and standard Android 8.0+ devices.
+- **Broad Android Compatibility** = Uses standard Android SDK APIs only, running cleanly across Android 8.0+ devices (tested on **Huawei Nova 7 / HarmonyOS 4.2, Android 12 compatible layer, API 31**).
 
 ## Screenshots
 
@@ -54,7 +54,7 @@ Most old smartphones still pack an OLED display, dual cameras, dual mics, a spea
   - Supports **Volcengine Coding Plan `Seed ASR 2.0` + `Seed TTS 2.0`** locked to `/api/v3/plan/` endpoints, plus offline Android `TextToSpeech` mode.
   - Routes playback through **`AudioManager.MODE_NORMAL` + `AudioAttributes.USAGE_MEDIA`** to prevent HarmonyOS/Android from dropping into quiet earpiece call mode.
   - Includes 40 ms continuous PCM streaming, adaptive energy VAD barge-in, 4 one-tap voice presets (`Butler` / `Yunzhou` / `Ryan EN` / `VV`), and editable `SPEAKER ID`.
-- **Dual-Speed On-Device Vision (Zero GMS)**
+- **Dual-Speed On-Device Vision**
   - **Fast eye**: Built-in offline `android.media.FaceDetector` for natural mirror gaze tracking and desktop-safe in-place face following (`VisualFollowController`).
   - **Smart eye**: CameraX live PiP preview (tap to flip front/rear), 3-frame rolling JPEG ring buffer (`512 px`), `8×8` luma motion diff, and an outgoing-only green spatial bearing ruler (`FRONT(+Y) <-L20 | 0 | R20-> HDG:+xx`) stamped before VLM upload so the model knows front/back and left/right accurately.
 - **Embodied Intelligence & Proactive Companion**

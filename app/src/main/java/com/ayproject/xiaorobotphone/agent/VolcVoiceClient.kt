@@ -48,7 +48,7 @@ interface LiveVoiceCallbacks {
 }
 
 /**
- * Scheme A Live Duplex Voice Engine on Android (zero GMS):
+ * Scheme A Live Duplex Voice Engine on Android:
  * - Loudspeaker communication route + hardware AEC/NS
  * - Volcengine Coding Plan Seed ASR 2.0 (WSS /api/v3/plan/sauc/bigmodel_async)
  * - Volcengine Coding Plan Seed TTS 2.0 (HTTPS NDJSON /api/v3/plan/tts/unidirectional)

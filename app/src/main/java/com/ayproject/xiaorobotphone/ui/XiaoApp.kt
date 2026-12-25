@@ -2298,7 +2298,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                     Text(if (isEn) "Locked to /api/v3/plan/ · Media loudspeaker" else "锁定 /api/v3/plan/ · 媒体主扬声器外放", color = XiaoColors.TextMuted, fontSize = 11.sp)
                 }
 
-                SettingsCard(if (isEn) "Perception & Companion" else "感知与主动陪伴（零 GMS）", Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber) {
+                SettingsCard(if (isEn) "Perception & Companion" else "感知与主动陪伴", Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber) {
                     IconSwitchRow(Icons.Rounded.Visibility, XiaoColors.AccentLive, if (isEn) "Eye Tracking" else "眼神追随", if (isEn) "Offline face tracking follows your face" else "系统离线人脸检测，自动盯住你的脸", controller.eyeTrackingEnabled, XiaoColors.AccentLive) { controller.setEyeTracking(it) }
                     HorizontalDivider(color = XiaoColors.GlassRimSoft)
                     IconSwitchRow(Icons.Rounded.MyLocation, XiaoColors.AccentCloud, if (isEn) "Auto Face Follow" else "自动转头追人", if (isEn) "Rotates in place to face you safely" else "偏出中心原地转向（桌面安全 · 急停优先）", controller.autoFollowEnabled, XiaoColors.AccentCloud) { controller.setAutoFollow(it) }
