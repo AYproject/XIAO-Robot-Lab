@@ -10,7 +10,7 @@
   <a href="#核心特性">核心特性</a> •
   <a href="#实机截图">实机截图</a> •
   <a href="#快速开始">快速开始</a> •
-  <a href="#演示台词">演示台词</a>
+  <a href="#后续规划">后续规划</a>
 </p>
 
 </div>
@@ -49,14 +49,6 @@
 3. 点击右上角设置图标配置 **系统语言**、**对话引擎**（离线规则 / 云端 OpenAI 兼容模型，如 `deepseek-v4.1-flash-1214`）、**语音音色** 与本机 **API Key**（仅存本地 `SharedPreferences`，`allowBackup="false"`，不入库）。
 
 > **费用提醒**：语音接口地址已锁定为 `openspeech.bytedance.com/api/v3/plan/...`（不使用 `ark.cn-beijing.volces.com/api/v3`），以保持在火山引擎 Coding Plan 套餐内。
-
-## 演示台词
-
-- `"你是谁？"` / `"Hey Spark, who are you?"` — 固定双语自我介绍 + 挥手
-- `"把螺丝刀拿过来"` / `"Bring me the screwdriver."` — 前进 `30 cm` + 双臂平举 `95°` 递送
-- `"看看我"` / `"Switch to your back camera. What's behind you?"` — 前后摄多模态理解
-- `"跟着我"` / `"Find my cup."` — 端侧自动追人 / 多视角寻物
-- `"跳个舞"` → `"停下！"` / `"Spark, stop!"` — 本地优先秒停
 
 ## 后续规划
 

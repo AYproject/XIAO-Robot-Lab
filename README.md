@@ -11,7 +11,7 @@
   <a href="#screenshots">Screenshots</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#quick-start">Quick Start</a> •
-  <a href="#demo-prompts">Demo Prompts</a>
+  <a href="#ble-protocol-summary">Protocol</a>
 </p>
 
 <p>
@@ -149,18 +149,6 @@ Compatible with **Sticky V1** (`a2f39c10-7e4b-4d21-8a61-0f3bc9d15001`, shared ch
 | `G\|seq\|l\|r\|ms` | Cmd | Custom arm pose (client inverts left servo `180 - leftDeg`) |
 | `Q` → `I\|state\|batMv\|l\|r\|imu` | Poll | Battery & sensor telemetry (paused while busy/stopping) |
 | `S\|seq` → `F\|seq\|0` | Priority | Emergency stop bypassing busy & sequence checks |
-
-## Demo Prompts
-
-Try saying (or tapping quick chips for) these lines with **Spark** in English:
-
-- `"Hey Spark, who are you?"` — Bilingual self-intro + wave
-- `"Spark, can you see me right now?"` — Live front-camera multimodal answer
-- `"Switch to your back camera. What's behind you?"` — Rear-lens spatial switch
-- `"Spark, bring me the screwdriver."` — Choreographed `300 mm` approach + `95°` dual-arm handover hold
-- `"Move forward 30 cm, turn left 90 degrees, then wave."` — Multi-step plan execution
-- `"Spark, follow me."` / `"Find my cup."` — On-device face follow & multi-angle VLM object search
-- `"Nice job! Do a quick dance."` → `"Spark, stop!"` — Local-first instant emergency stop
 
 > **Wake word note:** The built-in `"Spark"` / `"火种"` wake-word gate currently runs inside an active `Seed ASR 2.0` session (zero extra binary size). True 24/7 offline zero-network wake-word spotting via **Sherpa-ONNX Zipformer KWS** is on the roadmap.
 
