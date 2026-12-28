@@ -33,13 +33,15 @@
 
 ## 下载安装
 
-无需编译，直接前往 **[v1.0.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.0)** 下载现成安装包与固件：
+无需编译，直接前往 **[v1.0.1 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.1)** 下载现成安装包与固件：
 
 | 文件 | 说明 | 大小 |
 | :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.0.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/XIAO-Robot-Lab-v1.0.0.apk)** | 安卓控制端 APK（Android 8.0+，即装即用） | ~18 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/xiao_motor_firmware.bin)** | ESP32-S3 小车固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
+| **[`XIAO-Robot-Lab-v1.0.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.1/XIAO-Robot-Lab-v1.0.1.apk)** | 安卓控制端 APK（Android 8.0+，即装即用） | ~19 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.1/xiao_motor_firmware.bin)** | ESP32-S3 小车固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
 | **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | 完整 1 分 24 秒高清有声演示视频（720×1280） | 8.2 MB |
+
+> **v1.0.1 更新：** 动态注入本地日期/星期/公历节日；新增免 Key 实时天气（`wttr.in`）与维基/DuckDuckGo 百科查询；ASR 断句放宽至 `1100 ms` + 客户端兜底 `1500 ms`（不再半句抢答）；新增**播报期回声门控 + `500 ms` 尾音消散保护**与预缓冲打断；新增 `OpenAI` / `Gemini` / `Groq` / `DeepSeek` 一键预设、系统自带语音识别模式、`gradlew` 包装器与 GitHub Actions CI。
 
 ## 硬件套件
 
@@ -90,21 +92,21 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 
 ### 安装安卓 App
 
-1. 可直接安装 Release 中的 `XIAO-Robot-Lab-v1.0.0.apk`，或用 **Android Studio** 打开仓库根目录编译：
+1. 可直接安装 Release 中的 `XIAO-Robot-Lab-v1.0.1.apk`，或用 **Android Studio** 打开仓库根目录编译：
    ```bash
-   gradle :app:assembleDebug
+   ./gradlew :app:assembleDebug
    adb install -r app/build/outputs/apk/debug/app-debug.apk
    adb shell am start -n com.ayproject.xiaorobotphone/.MainActivity
    ```
 2. 点击右上角 **连接**，授予蓝牙权限后扫描连接 `XIAO-Robot-Kit`。
-3. 点击右上角设置图标配置 **系统语言**、**对话引擎**（离线规则 / 云端 OpenAI 兼容模型，如 `deepseek-v4.1-flash-1214`）、**语音音色** 与本机 **API Key**（仅存本地 `SharedPreferences`，`allowBackup="false"`，不入库）。
+3. 点击右上角设置图标配置 **系统语言**、**对话引擎**（支持一键切换 `OpenAI` / `Gemini` / `Groq` / `DeepSeek` 预设，或自填火山 Coding Plan 地址）、**语音音色**（`豆包 2.0` 或全球通用的 `离线语音 / 系统语音`）与本机 **API Key**（仅存本地 `SharedPreferences`，`allowBackup="false"`，不入库）。
 
 > **费用提醒**：语音接口地址已锁定为 `openspeech.bytedance.com/api/v3/plan/...`（不使用 `ark.cn-beijing.volces.com/api/v3`），以保持在火山引擎 Coding Plan 套餐内。
 
 ## 后续规划
 
+- [x] 补齐 Gradle Wrapper (`gradlew`) 与 GitHub Actions 自动构建 Debug APK
 - [ ] 接入 **Sherpa-ONNX Zipformer KWS**（Apache-2.0），实现不点通话按钮的 24/7 离线零流量唤醒
-- [ ] 补齐 Gradle Wrapper (`gradlew`) 与 GitHub Actions 自动构建 Release/Debug APK
 - [ ] 桌面常插电散热与续航优化
 
 ## 开源协议

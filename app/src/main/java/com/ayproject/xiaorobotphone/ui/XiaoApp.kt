@@ -140,6 +140,7 @@ import com.ayproject.xiaorobotphone.agent.FaceGazeUpdate
 import com.ayproject.xiaorobotphone.agent.FollowVoiceCommand
 import com.ayproject.xiaorobotphone.agent.LiveVoiceCallbacks
 import com.ayproject.xiaorobotphone.agent.LlmConfig
+import com.ayproject.xiaorobotphone.agent.LocalSttHelper
 import com.ayproject.xiaorobotphone.agent.LocalTtsHelper
 import com.ayproject.xiaorobotphone.agent.PlanResult
 import com.ayproject.xiaorobotphone.agent.PlannerMode
@@ -212,6 +213,14 @@ data class BleDeviceItem(val device: BluetoothDevice, val name: String, val addr
 data class PlanRowItem(val label: String, val detail: String, val state: String)
 data class QuickPrompt(val labelZh: String, val labelEn: String, val cmdZh: String, val cmdEn: String, val icon: ImageVector, val tint: Color)
 data class VoicePreset(val labelZh: String, val labelEn: String, val id: String)
+data class ProviderPreset(val label: String, val baseUrl: String, val model: String)
+
+private val LLM_PROVIDER_PRESETS = listOf(
+    ProviderPreset("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
+    ProviderPreset("Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    ProviderPreset("Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    ProviderPreset("DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat")
+)
 
 private val QUICK_PROMPTS = listOf(
     QuickPrompt("你是谁", "Who are you", "你是谁", "Who are you?", Icons.Rounded.SmartToy, XiaoColors.EyeCyan),
@@ -308,6 +317,7 @@ class XiaoController(
     var faceGazeY by mutableStateOf(0.0)
 
     private val volcVoice = VolcVoiceClient(context)
+    private val localStt = LocalSttHelper(context)
     private val localTts = LocalTtsHelper(context)
     val visionService = VisionService(context)
     private val spatialMemory = SpatialMemory()
@@ -529,6 +539,7 @@ class XiaoController(
             videoPreviewOn = false
             visionService.attachPreview(lifecycleOwner, null, cameraFacing)
             volcVoice.stopLiveSession()
+            localStt.stop()
         }
         voiceMode = mode
         persistConfig(silent = true)
@@ -563,6 +574,7 @@ class XiaoController(
             videoPreviewOn = false
             visionService.attachPreview(lifecycleOwner, null, cameraFacing)
             volcVoice.stopLiveSession()
+            localStt.stop()
         } else {
             volcVoice.stopSpeaking()
         }
@@ -1068,6 +1080,7 @@ class XiaoController(
             videoPreviewOn = false
             visionService.attachPreview(lifecycleOwner, null, cameraFacing)
             volcVoice.stopLiveSession()
+            localStt.stop()
         } else {
             volcVoice.stopSpeaking()
         }
@@ -1084,6 +1097,7 @@ class XiaoController(
             videoPreviewOn = false
             visionService.attachPreview(lifecycleOwner, null, cameraFacing)
             volcVoice.stopLiveSession()
+            localStt.stop()
             status = t("通话已结束", "Call ended")
             return
         }
@@ -1093,8 +1107,53 @@ class XiaoController(
                 hasError = true
                 return@askPermissions
             }
-            if (voiceMode != VoiceMode.VOLC || llmApiKey.trim().isEmpty()) {
-                status = t("请先在设置中启用豆包 2.0 并填写 API Key", "Enable Seed Voice 2.0 and enter API Key")
+            if (voiceMode == VoiceMode.LOCAL) {
+                hasError = false
+                emergencyLatched = false
+                replyText = ""
+                planRows.clear()
+                cameraFacing = CameraFacing.FRONT
+                wakeAwakeUntilMs = if (wakeWordEnabled) 0L else Long.MAX_VALUE
+                val ok = localStt.start(isEn, object : LiveVoiceCallbacks {
+                    override fun onPartialText(text: String) {
+                        val activeNow = robotClient.isBusy() || planning || voiceSpeaking
+                        if (isLocalStopPhrase(text) && activeNow) stopRobotOnly("STT stop: $text")
+                    }
+                    override fun onUtteranceReady(text: String) {
+                        appendLog("SysSTT: $text")
+                        if (isLocalStopPhrase(text)) {
+                            voicePreparing = false
+                            stopRobotOnly("STT stop: $text")
+                            return
+                        }
+                        voicePreparing = true
+                        gentleError = false
+                        planCommand(executeAfterPlan = true, inputOverride = text)
+                    }
+                    override fun onBargeIn() {}
+                    override fun onSpeakingChange(speaking: Boolean) { voiceSpeaking = speaking }
+                    override fun onStatus(text: String) { status = text }
+                    override fun onError(message: String) {
+                        appendLog("SysSTT err: $message")
+                        status = message
+                        hasError = true
+                        listening = false
+                    }
+                })
+                if (ok) {
+                    listening = true
+                    status = t("我在听（系统语音）", "Listening (System Voice)")
+                    askPermissions(listOf(Manifest.permission.CAMERA)) { camOk ->
+                        if (camOk && listening) videoPreviewOn = true
+                    }
+                } else {
+                    status = t("本机无系统语音识别服务，请打字或切换豆包 2.0", "No system speech recognizer on this device — type commands or enable Seed 2.0")
+                    hasError = true
+                }
+                return@askPermissions
+            }
+            if (llmApiKey.trim().isEmpty()) {
+                status = t("请先在设置中填写 API Key（或切到系统语音）", "Enter an API Key in Settings (or switch to System TTS)")
                 consoleTab = 0
                 showConsoleSheet = true
                 return@askPermissions
@@ -2295,7 +2354,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                         }
                         DarkInputField("SPEAKER ID", controller.ttsSpeaker, "zh_male_ruyayichen_uranus_bigtts") { controller.ttsSpeaker = it }
                     }
-                    Text(if (isEn) "Locked to /api/v3/plan/ · Media loudspeaker" else "锁定 /api/v3/plan/ · 媒体主扬声器外放", color = XiaoColors.TextMuted, fontSize = 11.sp)
+                    Text(if (isEn) "Seed 2.0: Volc /api/v3/plan/ · System TTS: built-in global voice" else "豆包 2.0 锁定 /api/v3/plan/ · 离线语音调用系统引擎", color = XiaoColors.TextMuted, fontSize = 11.sp)
                 }
 
                 SettingsCard(if (isEn) "Perception & Companion" else "感知与主动陪伴", Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber) {
@@ -2309,6 +2368,25 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                 }
 
                 SettingsCard(if (isEn) "Cloud LLM API (local only)" else "云端大模型接口（仅存本机）", Icons.Rounded.Key, XiaoColors.AccentViolet) {
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LLM_PROVIDER_PRESETS.forEach { preset ->
+                            val selected = controller.llmBaseUrl.trim().trimEnd('/') == preset.baseUrl.trimEnd('/')
+                            Text(
+                                text = preset.label,
+                                color = if (selected) XiaoColors.TextOnLight else XiaoColors.TextSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                modifier = Modifier.clip(RoundedCornerShape(50))
+                                    .background(if (selected) XiaoColors.AccentCloud else XiaoColors.GlassDark)
+                                    .border(1.dp, if (selected) XiaoColors.AccentCloud else XiaoColors.GlassRimSoft, RoundedCornerShape(50))
+                                    .clickable {
+                                        controller.llmBaseUrl = preset.baseUrl
+                                        controller.llmModel = preset.model
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
                     DarkInputField("BASE URL", controller.llmBaseUrl, "https://api.openai.com/v1") { controller.llmBaseUrl = it }
                     DarkInputField("MODEL", controller.llmModel, "deepseek-v4.1-flash-1214") { controller.llmModel = it }
                     DarkInputField("API KEY", controller.llmApiKey, "sk-...", password = true) { controller.llmApiKey = it }

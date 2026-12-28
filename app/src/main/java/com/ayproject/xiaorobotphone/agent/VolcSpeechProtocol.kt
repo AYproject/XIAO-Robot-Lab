@@ -48,7 +48,8 @@ object VolcSpeechProtocol {
             put("enable_ddc", true)
             put("show_utterances", true)
             put("result_type", "full")
-            put("end_window_size", 480)
+            // Give natural breathing pauses room (1.1s instead of aggressive 480ms cut-off)
+            put("end_window_size", 1100)
         })
     }.toString()
 

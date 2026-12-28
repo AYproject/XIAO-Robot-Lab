@@ -84,6 +84,7 @@ class VolcVoiceClient(private val context: Context) {
     @Volatile private var latestTranscript = ""
     @Volatile private var lastEmittedTranscript = ""
     @Volatile private var ttsStartedAt = 0L
+    @Volatile private var echoMuteUntilMs = 0L
 
     private var asrSocket: WebSocket? = null
     private var audioRecord: AudioRecord? = null
@@ -94,6 +95,8 @@ class VolcVoiceClient(private val context: Context) {
     private val trackLock = Any()
     private val pendingLock = Any()
     private val pendingChunks = ArrayDeque<ByteArray>()
+    private val bargeLock = Any()
+    private val bargePreRoll = ArrayDeque<ByteArray>()
 
     private var endGraceRunnable: Runnable? = null
     private var reconnectRunnable: Runnable? = null
@@ -168,7 +171,9 @@ class VolcVoiceClient(private val context: Context) {
             return false
         }
         vad.reset()
+        echoMuteUntilMs = 0L
         synchronized(pendingLock) { pendingChunks.clear() }
+        synchronized(bargeLock) { bargePreRoll.clear() }
         latestTranscript = ""
         lastEmittedTranscript = ""
         active = true
@@ -206,12 +211,15 @@ class VolcVoiceClient(private val context: Context) {
             rec.release()
             throw IllegalStateException("AudioRecord init failed")
         }
-        if (AcousticEchoCanceler.isAvailable()) {
+        val aecAvail = AcousticEchoCanceler.isAvailable()
+        if (aecAvail) {
             aec = AcousticEchoCanceler.create(rec.audioSessionId)?.apply { enabled = true }
         }
-        if (NoiseSuppressor.isAvailable()) {
+        val nsAvail = NoiseSuppressor.isAvailable()
+        if (nsAvail) {
             ns = NoiseSuppressor.create(rec.audioSessionId)?.apply { enabled = true }
         }
+        Log.i(tag, "AudioRecord ready mode=${audioManager.mode} AEC=$aecAvail/${aec?.enabled} NS=$nsAvail/${ns?.enabled}")
         audioRecord = rec
         rec.startRecording()
 
@@ -232,6 +240,39 @@ class VolcVoiceClient(private val context: Context) {
 
     private fun processMicChunk(chunk: ByteArray) {
         if (!active) return
+        val now = System.currentTimeMillis()
+        val inEchoGuard = speaking || now < echoMuteUntilMs
+
+        // Echo Gate: MODE_NORMAL + USAGE_MEDIA loudspeaker often bypasses OEM hardware AEC reference
+        // paths (e.g. Huawei Nova 7 / HarmonyOS 4.2). Block raw echo from reaching cloud ASR while
+        // speaking (+500 ms room decay tail), only re-opening immediately on sustained loud barge-in.
+        if (inEchoGuard) {
+            synchronized(bargeLock) {
+                bargePreRoll.addLast(chunk)
+                while (bargePreRoll.size > 12) bargePreRoll.removeFirst() // ~480 ms pre-roll
+            }
+            if (speaking && now - ttsStartedAt > 850L) {
+                val ev = vad.processFrame(chunk, captureChunkMs, ttsPlaying = true)
+                if (ev == VadEvent.BARGE_IN) {
+                    Log.i(tag, "VAD barge-in triggered (forwarding pre-roll)")
+                    val preRoll = synchronized(bargeLock) {
+                        val copy = bargePreRoll.toList()
+                        bargePreRoll.clear()
+                        copy
+                    }
+                    stopSpeaking()
+                    echoMuteUntilMs = System.currentTimeMillis() + 80L
+                    synchronized(pendingLock) {
+                        pendingChunks.clear()
+                        for (c in preRoll) pendingChunks.addLast(c)
+                    }
+                    openAsrSocket()
+                    postMain { callbacks?.onBargeIn() }
+                }
+            }
+            return
+        }
+
         val ws = asrSocket
         if (ws != null && asrReady) {
             val frame = VolcSpeechProtocol.encodeAsrAudioFrame(chunk, isLast = false)
@@ -241,16 +282,6 @@ class VolcVoiceClient(private val context: Context) {
             synchronized(pendingLock) {
                 pendingChunks.addLast(chunk)
                 while (pendingChunks.size > 30) pendingChunks.removeFirst()
-            }
-        }
-
-        // Fast local VAD strictly for TTS barge-in with 750 ms grace after TTS starts
-        if (speaking && System.currentTimeMillis() - ttsStartedAt > 750L) {
-            val ev = vad.processFrame(chunk, captureChunkMs, ttsPlaying = true)
-            if (ev == VadEvent.BARGE_IN) {
-                Log.i(tag, "VAD barge-in triggered")
-                stopSpeaking()
-                postMain { callbacks?.onBargeIn() }
             }
         }
     }
@@ -267,6 +298,7 @@ class VolcVoiceClient(private val context: Context) {
     }
 
     private fun handleAsrJsonText(jsonText: String) {
+        if (speaking || System.currentTimeMillis() < echoMuteUntilMs) return
         val parsed = VolcSpeechProtocol.parseAsrJson(jsonText)
         if (parsed.text.isEmpty() && parsed.utteranceText.isEmpty()) return
         val textNow = parsed.text.ifEmpty { parsed.utteranceText }
@@ -274,19 +306,32 @@ class VolcVoiceClient(private val context: Context) {
             latestTranscript = textNow
             postMain { callbacks?.onPartialText(textNow) }
         }
-        if (parsed.hasDefinite && parsed.utteranceText.isNotEmpty()) {
-            commitUtterance(parsed.utteranceText, "definite")
+        // Instant 0 ms commit for emergency stop phrases
+        if (isLocalStopPhrase(textNow)) {
+            commitUtterance(textNow, "stop_fast")
             return
         }
         endGraceRunnable?.let { mainHandler.removeCallbacks(it) }
         val snap = textNow
+        if (parsed.hasDefinite && parsed.utteranceText.isNotEmpty()) {
+            // Brief 420 ms merge window so comma pauses inside a long sentence aren't cut off prematurely
+            val defSnap = parsed.utteranceText
+            val r = Runnable {
+                if (active && latestTranscript == snap && defSnap.isNotEmpty()) {
+                    commitUtterance(defSnap, "definite")
+                }
+            }
+            endGraceRunnable = r
+            mainHandler.postDelayed(r, 420)
+            return
+        }
         val r = Runnable {
             if (active && latestTranscript == snap && snap.isNotEmpty()) {
                 commitUtterance(snap, "idle")
             }
         }
         endGraceRunnable = r
-        mainHandler.postDelayed(r, 650)
+        mainHandler.postDelayed(r, 1500)
     }
 
     private fun commitUtterance(text: String, source: String) {
@@ -482,6 +527,11 @@ class VolcVoiceClient(private val context: Context) {
             activeTtsCall.compareAndSet(call, null)
             if (myEpoch == ttsEpoch.get()) {
                 speaking = false
+                // 500 ms room echo tail guard so loudspeaker reverb doesn't self-trigger ASR
+                echoMuteUntilMs = System.currentTimeMillis() + 500L
+                latestTranscript = ""
+                synchronized(pendingLock) { pendingChunks.clear() }
+                synchronized(bargeLock) { bargePreRoll.clear() }
                 postMain { callbacks?.onSpeakingChange(false) }
                 synchronized(trackLock) {
                     try {
@@ -497,6 +547,7 @@ class VolcVoiceClient(private val context: Context) {
         ttsEpoch.incrementAndGet()
         activeTtsCall.getAndSet(null)?.cancel()
         speaking = false
+        echoMuteUntilMs = maxOf(echoMuteUntilMs, System.currentTimeMillis() + 350L)
         postMain { callbacks?.onSpeakingChange(false) }
         synchronized(trackLock) {
             audioTrack?.let {

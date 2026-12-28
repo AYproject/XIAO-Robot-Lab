@@ -41,13 +41,15 @@
 
 ## Downloads
 
-Grab prebuilt binaries from the **[v1.0.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.0)** — no compiler required:
+Grab prebuilt binaries from the **[v1.0.1 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.1)** — no compiler required:
 
 | Artifact | Description | Size |
 | :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.0.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/XIAO-Robot-Lab-v1.0.0.apk)** | Android companion app (API 26+, ready to install) | ~18 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0/xiao_motor_firmware.bin)** | ESP32-S3 robot firmware (`V1+M1+M2`, Anti-Stall PID, `production` board) | 683 KB |
+| **[`XIAO-Robot-Lab-v1.0.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.1/XIAO-Robot-Lab-v1.0.1.apk)** | Android companion app (API 26+, ready to install) | ~19 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.1/xiao_motor_firmware.bin)** | ESP32-S3 robot firmware (`V1+M1+M2`, Anti-Stall PID, `production` board) | 683 KB |
 | **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
+
+> **What's new in v1.0.1:** Live local date/weekday/holiday context, zero-key weather (`wttr.in`) & Wikipedia/DuckDuckGo quick lookup, relaxed natural ASR pauses (`1100 ms` server window + `1500 ms` client fallback), **playback echo gate + 500 ms reverb tail guard** to stop self-triggering on loudspeakers, **1-tap global LLM presets** (`OpenAI`, `Gemini`, `Groq`, `DeepSeek`), built-in `SpeechRecognizer` support in System Voice mode, `./gradlew` wrapper, and GitHub Actions CI.
 
 ## Hardware
 
@@ -169,20 +171,30 @@ Or build from source in [`firmware/`](./firmware/) using **ESP-IDF `v6.0.2`** (`
 
 ### Build & Install Android App
 
-1. Open this folder directly in **Android Studio** and click **Run**, or build via CLI:
+1. Open this folder directly in **Android Studio** and click **Run**, or build via the bundled Gradle wrapper:
    ```bash
-   gradle :app:assembleDebug
+   ./gradlew :app:assembleDebug
    adb install -r app/build/outputs/apk/debug/app-debug.apk
    adb shell am start -n com.ayproject.xiaorobotphone/.MainActivity
    ```
 2. On first launch, tap **Connect** (top-right) → grant Bluetooth permissions → scan and select your `XIAO-Robot-Kit`.
-3. Tap the **Settings** button (top-right sliders icon) to configure:
-   - **Language**: `English` or `中文`
-   - **Dialogue Engine**: `Offline Rules` (no internet needed) or `Cloud LLM` (any OpenAI-compatible `/v1` endpoint + multimodal model, e.g. `deepseek-v4.1-flash-1214`)
-   - **Voice & Speaker**: `Seed 2.0` (preset **`Ryan EN`** for JARVIS-style English or **`Butler` / `儒雅管家`** for Chinese/bilingual) or `System TTS`
-   - **API Key**: Stored strictly on-device in `SharedPreferences` (`allowBackup="false"`) — never committed or hardcoded.
+3. Tap the **Settings** button (top-right sliders icon) to pick a model provider and voice engine:
 
-> **Billing note for Volcengine Coding Plan users:** Speech endpoints in `VolcSpeechProtocol.kt` are strictly locked to `openspeech.bytedance.com/api/v3/plan/...` (never `ark.cn-beijing.volces.com/api/v3`) to stay inside plan quotas.
+### Global Model Providers (Works Worldwide)
+
+Tap any 1-tap preset inside **Settings → Cloud LLM API** and paste your own API key (stored strictly on-device in `SharedPreferences`, `allowBackup="false"`):
+
+| Provider | Base URL | Suggested Model |
+| :--- | :--- | :--- |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| **Google Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
+| **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| **Volcengine Coding Plan** | *(your plan endpoint)* | `deepseek-v4.1-flash-1214` |
+| **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, screwdriver) |
+
+- **Voice outside China:** Switch **Voice & Speaker** to **`System TTS`** — uses your phone's built-in `SpeechRecognizer` and `TextToSpeech` with zero extra API account needed.
+- **Volcengine Coding Plan users:** Select **`Seed 2.0`** (endpoints in `VolcSpeechProtocol.kt` are strictly locked to `openspeech.bytedance.com/api/v3/plan/...` to stay inside plan quotas).
 
 ## BLE Protocol Summary
 
@@ -202,10 +214,10 @@ Compatible with **Sticky V1** (`a2f39c10-7e4b-4d21-8a61-0f3bc9d15001`, shared ch
 
 ## Roadmap
 
+- [x] Gradle Wrapper (`gradlew`) check-in & GitHub Actions debug APK CI
 - [ ] Offline 24/7 wake-word engine (**Sherpa-ONNX Zipformer KWS**, Apache-2.0)
 - [ ] On-device battery & thermal profiling for long docked desktop sessions
-- [ ] Gradle Wrapper (`gradlew`) check-in & GitHub Actions debug APK CI
-- [ ] Optional `Seed-Realtime` end-to-end audio/video mode toggle
+- [ ] Optional OpenAI / ElevenLabs voice adapter
 - [ ] Public Skill / Action plugin interface
 
 ## Acknowledgments

@@ -5,11 +5,11 @@ import kotlin.math.sqrt
 enum class VadEvent { NONE, SPEECH_START, SPEECH_END, BARGE_IN }
 
 data class VadOptions(
-    val minSpeechRms: Double = 680.0,
-    val bargeInMultiplier: Double = 2.8,
+    val minSpeechRms: Double = 800.0,
+    val bargeInMultiplier: Double = 3.6,
     val noiseMultiplier: Double = 3.2,
-    val speechTriggerMs: Int = 160,
-    val silenceEndMs: Int = 850
+    val speechTriggerMs: Int = 200,
+    val silenceEndMs: Int = 1250
 )
 
 fun computePcm16Rms(pcmBytes: ByteArray): Double {

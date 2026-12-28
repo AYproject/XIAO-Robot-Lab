@@ -6,6 +6,9 @@ import com.ayproject.xiaorobotphone.robot.TurnDirection
 import com.ayproject.xiaorobotphone.robot.VALID_PRESETS
 import com.ayproject.xiaorobotphone.robot.validatePlan
 import org.json.JSONObject
+import java.time.ZonedDateTime
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val VALID_MOODS = setOf("happy", "excited", "shy", "curious", "proud", "playful", "calm", "sorry", "surprised")
@@ -173,7 +176,52 @@ fun formatBodyStateForPrompt(bodyState: RobotBodyState, isEn: Boolean = false): 
     return lines.joinToString("\n")
 }
 
+fun formatLiveTimeContext(isEn: Boolean = false, now: ZonedDateTime = ZonedDateTime.now()): String {
+    val md = now.monthValue * 100 + now.dayOfMonth
+    val holidayZh = when (md) {
+        101 -> "元旦"
+        214 -> "情人节"
+        308 -> "妇女节"
+        401 -> "愚人节"
+        501 -> "劳动节"
+        601 -> "儿童节"
+        1001 -> "国庆节"
+        1031 -> "万圣节"
+        1224 -> "平安夜"
+        1225 -> "圣诞节"
+        1231 -> "跨年夜"
+        else -> null
+    }
+    val holidayEn = when (md) {
+        101 -> "New Year's Day"
+        214 -> "Valentine's Day"
+        401 -> "April Fools' Day"
+        501 -> "Labor Day"
+        601 -> "Children's Day"
+        1001 -> "National Day (China)"
+        1031 -> "Halloween"
+        1224 -> "Christmas Eve"
+        1225 -> "Christmas Day"
+        1231 -> "New Year's Eve"
+        else -> null
+    }
+    val hm = String.format(Locale.US, "%02d:%02d", now.hour, now.minute)
+    val tz = now.offset.id.let { if (it == "Z") "UTC" else "GMT$it" }
+    return if (isEn) {
+        val dow = now.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+        val month = now.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+        val fest = if (holidayEn != null) " | Holiday today: $holidayEn" else ""
+        "[Current local date & time] $dow, $month ${now.dayOfMonth}, ${now.year} $hm ($tz)$fest"
+    } else {
+        val dowZh = now.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.SIMPLIFIED_CHINESE)
+        val fest = if (holidayZh != null) " | 今天公历节日：$holidayZh" else ""
+        "【当前真实本地时间】${now.year}年${now.monthValue}月${now.dayOfMonth}日 $dowZh $hm（$tz）$fest"
+    }
+}
+
 fun buildPlannerSystemPrompt(bodyState: RobotBodyState? = null, isEn: Boolean = false): String = buildString {
+    appendLine(formatLiveTimeContext(isEn))
+    appendLine()
     if (isEn) {
         appendLine("You are Spark, a calm, witty, Jarvis-inspired XIAO Robot desktop pet.")
         appendLine("Identity (always consistent): You are Spark, a XIAO Robot desktop pet; an old Android phone is your brain, and XIAO Robot Kit is your body.")

@@ -102,6 +102,13 @@ suspend fun planWithOpenAiGateway(
     }
 
     val imgs = imageDataUrls.filter { it.isNotEmpty() }
+    val webSnippet = if (imgs.isEmpty()) quickWebLookup(userText, isEn) else null
+    val enrichedUserText = if (!webSnippet.isNullOrBlank()) {
+        val lead = if (isEn) "[Live web reference]" else "【实时联网参考】"
+        "$lead\n$webSnippet\n\n${userText.trim()}"
+    } else {
+        userText.trim()
+    }
     if (imgs.isNotEmpty()) {
         val facing = bodyState?.imageFacing ?: CameraFacing.FRONT
         val header = formatCameraFrameHeader(facing, imgs.size, isEn)
@@ -113,7 +120,7 @@ suspend fun planWithOpenAiGateway(
         }
         messages.put(JSONObject().put("role", "user").put("content", parts))
     } else {
-        messages.put(JSONObject().put("role", "user").put("content", userText.trim()))
+        messages.put(JSONObject().put("role", "user").put("content", enrichedUserText))
     }
 
     val model = config.model.trim()

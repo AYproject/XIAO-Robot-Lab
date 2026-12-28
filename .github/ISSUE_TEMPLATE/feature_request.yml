@@ -1,0 +1,16 @@
+name: Feature Request
+description: Suggest an idea, skill, provider preset, or improvement for Spark
+title: "[Feature]: "
+labels: [ enhancement ]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to build or improve?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Use case / motivation
+      description: How would this make XIAO Robot Lab more fun or useful?
