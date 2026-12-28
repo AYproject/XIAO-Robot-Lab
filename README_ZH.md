@@ -37,6 +37,10 @@
 
 ---
 
+<p align="center">
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-formula.png" width="100%" alt="旧安卓手机（内置 LLM + 视觉 + 语音） + BLE 5.0 + XIAO ESP32-S3 Plus + 电机舵机 + 3D 打印件 = Spark 桌面具身机器人" />
+</p>
+
 ## 三种上手方式（没有底盘也能玩）
 
 | 模式 | 需要什么 | 60 秒能体验到什么 |

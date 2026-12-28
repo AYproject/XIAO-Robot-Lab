@@ -37,6 +37,10 @@
 
 ---
 
+<p align="center">
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-formula.png" width="100%" alt="Spare Android Phone (LLM + Vision + Voice) + BLE 5.0 + XIAO ESP32-S3 Plus + Motors & Servos + 3D-Printed Parts = Spark Desktop Robot" />
+</p>
+
 ## Pick How You Want to Try It
 
 | Mode | What You Need | What You Get in 60 Seconds |
