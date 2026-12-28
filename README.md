@@ -140,7 +140,7 @@ Prebuilt binaries from **[v1.1.1 Release](https://github.com/AYproject/XIAO-Robo
 | :--- | :--- | :---: |
 | **[`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)** | Android app (API 26+, 6 languages, 4 voice engines, Clock & Pomodoro) | ~18 MB |
 | **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)** | ESP32-S3 reference firmware (`V1+M1+M2`, Anti-Stall PID, `production`) | 683 KB |
-| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
+| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 13.0 MB |
 | **[`spark-demo-38s.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4)** | 38s vertical highlight demo with audio (720×1280) | 8.6 MB |
 
 ---

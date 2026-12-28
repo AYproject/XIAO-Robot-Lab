@@ -140,7 +140,7 @@ Spark 用双色呼吸光场、漂浮 `z Z` 睡眠粒子、思考轨道光环、7
 | :--- | :--- | :---: |
 | **[`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)** | 安卓端 APK（Android 8.0+，6 国语言，4 种语音引擎，时钟/番茄钟） | ~18 MB |
 | **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)** | ESP32-S3 参考固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
-| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | 完整 1 分 24 秒高清有声演示视频（720×1280） | 8.2 MB |
+| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | 完整 1 分 24 秒高清有声演示视频（720×1280） | 13.0 MB |
 | **[`spark-demo-38s.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4)** | 38 秒竖屏精华有声演示视频（720×1280） | 8.6 MB |
 
 ---
