@@ -38,7 +38,7 @@
 ---
 
 <p align="center">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-vertical.png" width="740" alt="旧安卓手机（内置 LLM + 视觉 + 语音） + BLE 5.0 + XIAO ESP32-S3 Plus + 电机舵机 + 3D 打印件 = Spark 桌面具身机器人" />
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-vertical-zh.png" width="740" alt="旧安卓手机（内置 LLM + 视觉 + 语音） + BLE 5.0 + XIAO ESP32-S3 Plus + 电机舵机 + 3D 打印件 = Spark 桌面具身机器人" />
 </p>
 
 ## 三种上手方式（没有底盘也能玩）
@@ -56,7 +56,7 @@
 绝大多数旧手机本来就自带 OLED 屏、双摄、双麦、扬声器、BLE 和 Wi-Fi，算力远超单片机。我们没有把所有功能硬塞进一块 MCU，而是做了**脑体分离**：**手机**负责感知、表达和规划，**单片机**只管实时闭环、看门狗和安全刹停。
 
 <p align="center">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/architecture.png" width="100%" alt="XIAO Robot Lab 脑体分离架构图：可选云端/本地AI、旧安卓手机大脑与 20 字节 BLE 小车底盘" />
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/architecture-zh.png" width="100%" alt="XIAO Robot Lab 脑体分离架构图：可选云端/本地AI、旧安卓手机大脑与 20 字节 BLE 小车底盘" />
 </p>
 
 ---
@@ -98,7 +98,7 @@
 无需绑定特定硬件 —— 任何 **ESP32 / ESP32-S3 / Arduino / nRF52** 小车，只要实现这套 **20 字节 ASCII BLE GATT** 协议，一晚上就能给 Spark 装上身体。
 
 <p align="center">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/byob-protocol.png" width="100%" alt="Bring Your Own Body：20 字节 BLE 握手、能力协商、ACK 后播报与优先急停时序图" />
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/byob-protocol-zh.png" width="100%" alt="Bring Your Own Body：20 字节 BLE 握手、能力协商、ACK 后播报与优先急停时序图" />
 </p>
 
 | 帧格式 | 方向 | 用途 |
