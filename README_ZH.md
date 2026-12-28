@@ -37,6 +37,15 @@
 
 ---
 
+<details open>
+<summary><strong>目录索引</strong></summary>
+
+- [三种上手方式](#三种上手方式没有底盘也能玩) · [架构设计](#架构设计) · [核心亮点](#核心亮点)
+- [任意底盘接入（BLE）](#任意底盘接入) · [实机截图](#实机截图) · [下载安装](#下载安装) · [快速开始](#快速开始)
+- [参考硬件与 3D 外壳](#参考硬件可选) · [进阶文档与目录](#进阶文档与目录) · [后续规划](#后续规划) · [致谢与协议](#致谢与协议)
+
+</details>
+
 <p align="center">
   <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-vertical-zh.png" width="740" alt="旧安卓手机（内置 LLM + 视觉 + 语音） + BLE 5.0 + XIAO ESP32-S3 Plus + 电机舵机 + 3D 打印件 = Spark 桌面具身机器人" />
 </p>

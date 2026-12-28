@@ -37,6 +37,15 @@
 
 ---
 
+<details open>
+<summary><strong>Contents</strong></summary>
+
+- [Pick How You Want to Try It](#pick-how-you-want-to-try-it) · [Architecture](#architecture) · [What Makes Spark Different](#what-makes-spark-different)
+- [Bring Your Own Body (BLE)](#bring-your-own-body) · [Screenshots](#screenshots) · [Downloads](#downloads) · [Quick Start](#quick-start)
+- [Reference Hardware & 3D Shell](#reference-hardware-optional) · [Docs & Source Map](#docs--source-map) · [Roadmap](#roadmap) · [Acknowledgments & License](#acknowledgments--license)
+
+</details>
+
 <p align="center">
   <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-vertical.png" width="740" alt="Spare Android Phone (LLM + Vision + Voice) + BLE 5.0 + XIAO ESP32-S3 Plus + Motors & Servos + 3D-Printed Parts = Spark Desktop Robot" />
 </p>
