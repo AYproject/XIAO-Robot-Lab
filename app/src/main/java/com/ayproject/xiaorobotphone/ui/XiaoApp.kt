@@ -2925,7 +2925,13 @@ private fun DarkInputField(label: String, value: String, placeholder: String, pa
                 .border(1.dp, XiaoColors.GlassRimSoft, RoundedCornerShape(12.dp)).padding(horizontal = 13.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            if (value.isEmpty()) Text(placeholder, color = XiaoColors.TextMuted, fontSize = 13.sp)
+            if (value.isEmpty()) Text(
+                placeholder,
+                color = XiaoColors.TextMuted,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             BasicTextField(
                 value = value, onValueChange = onChange, singleLine = true,
                 textStyle = TextStyle(color = XiaoColors.TextPrimary, fontSize = 13.sp),

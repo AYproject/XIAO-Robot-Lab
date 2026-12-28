@@ -125,19 +125,19 @@ Spark 用双色呼吸光场、漂浮 `z Z` 睡眠粒子、思考轨道光环、7
 
 ## 下载安装
 
-前往 **[v1.1.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.0)** 直接下载现成产物，无需编译：
+前往 **[v1.1.1 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)** 直接下载现成产物，无需编译：
 
 | 文件 | 说明 | 大小 |
 | :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk)** | 安卓端 APK（Android 8.0+，6 国语言，4 种语音引擎，时钟/番茄钟） | ~18 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/xiao_motor_firmware.bin)** | ESP32-S3 参考固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
+| **[`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)** | 安卓端 APK（Android 8.0+，6 国语言，4 种语音引擎，时钟/番茄钟） | ~18 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)** | ESP32-S3 参考固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
 | **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | 完整 1 分 24 秒高清有声演示视频（720×1280） | 8.2 MB |
 
 ---
 
 ## 快速开始
 
-1. **安装安卓端** —— 在任意 Android 8.0+ 手机安装 [`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk)（不连小车也能直接当桌面宠物使用）。
+1. **安装安卓端** —— 在任意 Android 8.0+ 手机安装 [`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)（不连小车也能直接当桌面宠物使用）。
 2. **刷写参考固件（可选）** —— 用桌面版 Chrome / Edge 打开 **[浏览器一键刷机页](https://ayproject.github.io/XIAO-Robot-Lab/)**，插上 USB-C 约 20 秒完成烧录。
 3. **配对与配置** —— 点击右上角 **连接** 扫描 BLE 设备；点设置图标选择语言、模型（API Key 仅保存在本机 `SharedPreferences`，`allowBackup="false"`）、语音引擎和待机唤醒词。
 

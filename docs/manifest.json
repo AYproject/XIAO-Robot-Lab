@@ -1,6 +1,6 @@
 {
   "name": "XIAO Robot Lab Firmware (Spark)",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "home_assistant_domain": "xiao_robot_lab",
   "new_install_prompt_erase": false,
   "builds": [

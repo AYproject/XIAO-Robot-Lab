@@ -125,19 +125,19 @@ No proprietary lock-in. Any **ESP32**, **ESP32-S3**, **Arduino**, or **nRF52** r
 
 ## Downloads
 
-Prebuilt binaries from **[v1.1.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.0)** — no compiler required:
+Prebuilt binaries from **[v1.1.1 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)** — no compiler required:
 
 | Artifact | Description | Size |
 | :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk)** | Android app (API 26+, 6 languages, 4 voice engines, Clock & Pomodoro) | ~18 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/xiao_motor_firmware.bin)** | ESP32-S3 reference firmware (`V1+M1+M2`, Anti-Stall PID, `production`) | 683 KB |
+| **[`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)** | Android app (API 26+, 6 languages, 4 voice engines, Clock & Pomodoro) | ~18 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)** | ESP32-S3 reference firmware (`V1+M1+M2`, Anti-Stall PID, `production`) | 683 KB |
 | **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
 
 ---
 
 ## Quick Start
 
-1. **Install the Android App** — sideload [`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk) on any Android 8.0+ phone. *(Already usable standalone as a Desk-Pet!)*
+1. **Install the Android App** — sideload [`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk) on any Android 8.0+ phone. *(Already usable standalone as a Desk-Pet!)*
 2. **Flash a Reference Chassis (optional)** — open the **[1-Click Browser Firmware Flasher](https://ayproject.github.io/XIAO-Robot-Lab/)** in desktop Chrome/Edge, plug in USB-C, and flash in ~20 seconds.
 3. **Pair & Configure** — tap **Connect** (top-right) to scan over BLE, then open **Settings** to pick your language, model provider (keys stay strictly local in `SharedPreferences`, `allowBackup="false"`), voice engine, and standby wake-word.
 

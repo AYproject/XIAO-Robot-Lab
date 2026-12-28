@@ -351,7 +351,16 @@ fun DeskPomodoroScreen(
                         style = Stroke(width = stroke, cap = StrokeCap.Round)
                     )
                     drawArc(
-                        brush = Brush.sweepGradient(listOf(accent.copy(alpha = 0.72f), accent, accent.copy(alpha = 0.92f))),
+                        color = accent.copy(alpha = 0.16f),
+                        startAngle = -90f,
+                        sweepAngle = 360f * progress,
+                        useCenter = false,
+                        topLeft = Offset(pad, pad),
+                        size = arcSize,
+                        style = Stroke(width = stroke + 10.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    drawArc(
+                        color = accent,
                         startAngle = -90f,
                         sweepAngle = 360f * progress,
                         useCenter = false,
