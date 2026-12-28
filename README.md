@@ -7,6 +7,7 @@
 
 <p>
   <a href="./README_ZH.md">中文文档</a> •
+  <a href="https://ayproject.github.io/XIAO-Robot-Lab/">⚡ Flash Firmware in Browser</a> •
   <a href="#demo">Demo</a> •
   <a href="#downloads">Downloads</a> •
   <a href="#hardware">Hardware</a> •
@@ -16,10 +17,11 @@
 </p>
 
 <p>
-  <img alt="Platform" src="https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--35)-39E8A0?style=flat-square&logo=android&logoColor=070A10" />
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.0.21-57B8FF?style=flat-square&logo=kotlin&logoColor=white" />
-  <img alt="Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose%20M3-9C7CFF?style=flat-square" />
-  <img alt="On-Device Vision" src="https://img.shields.io/badge/Vision-On--Device%20CameraX-FFC54F?style=flat-square" />
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml/badge.svg" /></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?style=flat-square&color=39E8A0" /></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/AYproject/XIAO-Robot-Lab?style=flat-square&color=FFC54F" /></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Discussions-Join-57B8FF?style=flat-square" /></a>
+  <img alt="Platform" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-9C7CFF?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-ABB5C9?style=flat-square" />
 </p>
 
@@ -161,7 +163,8 @@ app/src/main/java/com/ayproject/xiaorobotphone/
 
 ### Flash Robot Firmware (ESP32-S3)
 
-Flash the prebuilt `xiao_motor_firmware.bin` (app partition at `0x10000`, `production` board profile, SHA-256 `79D71536...965B157`) with `esptool`:
+- **Easiest (zero install):** Open the **[1-Click Browser Firmware Flasher](https://ayproject.github.io/XIAO-Robot-Lab/)** in desktop Chrome or Edge, plug in USB-C, and flash `bootloader.bin` + `partition-table.bin` + `xiao_motor_firmware.bin` directly in ~20 seconds.
+- **CLI alternative:** Flash the prebuilt `xiao_motor_firmware.bin` (app partition at `0x10000`, `production` board profile, SHA-256 `79D71536...965B157`) with `esptool`:
 
 ```bash
 esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin

@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>XIAO Robot Lab — 1-Click Browser Firmware Flasher</title>
+  <meta name="description" content="Flash the XIAO Robot Kit (ESP32-S3) firmware directly from Chrome or Edge — no Python or ESP-IDF required." />
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg-light: #f6f8fc;
+      --bg-dark: #030408;
+      --surface-light: #ffffff;
+      --surface-dark: #0e121b;
+      --card-light: #eef2f9;
+      --card-dark: #141925;
+      --rim-light: rgba(15, 23, 42, 0.14);
+      --rim-dark: rgba(255, 255, 255, 0.13);
+      --text-light: #0d1321;
+      --text-dark: #f6f8fc;
+      --muted-light: #475569;
+      --muted-dark: #9aa7bd;
+      --accent-light: #0b8a60;
+      --accent-dark: #38e59e;
+      --accent-text-light: #ffffff;
+      --accent-text-dark: #071410;
+      --cyan-light: #0284c7;
+      --cyan-dark: #4ef2e8;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: rgba(255, 196, 77, 0.12);
+      --warn-rim-light: #d97706;
+      --warn-rim-dark: rgba(255, 196, 77, 0.42);
+      --warn-text-light: #78350f;
+      --warn-text-dark: #ffd678;
+
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --card: var(--card-dark);
+      --rim: var(--rim-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --accent: var(--accent-dark);
+      --accent-text: var(--accent-text-dark);
+      --cyan: var(--cyan-dark);
+      --warn-bg: var(--warn-bg-dark);
+      --warn-rim: var(--warn-rim-dark);
+      --warn-text: var(--warn-text-dark);
+
+      color-scheme: dark light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --card: var(--card-light);
+        --rim: var(--rim-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --accent: var(--accent-light);
+        --accent-text: var(--accent-text-light);
+        --cyan: var(--cyan-light);
+        --warn-bg: var(--warn-bg-light);
+        --warn-rim: var(--warn-rim-light);
+        --warn-text: var(--warn-text-light);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --card: light-dark(var(--card-light), var(--card-dark));
+        --rim: light-dark(var(--rim-light), var(--rim-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --cyan: light-dark(var(--cyan-light), var(--cyan-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-rim: light-dark(var(--warn-rim-light), var(--warn-rim-dark));
+        --warn-text: light-dark(var(--warn-text-light), var(--warn-text-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 28px 24px 32px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--rim);
+    }
+
+    .spark-face {
+      width: 112px;
+      height: 76px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 auto 24px;
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .flash-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    esp-web-install-button {
+      --esp-tools-button-color: var(--accent);
+      --esp-tools-button-text-color: var(--accent-text);
+      --esp-tools-button-border-radius: 999px;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:focus-visible, .link-pill:focus-visible, .copy-btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .notice {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-rim);
+      color: var(--warn-text);
+      font-size: 0.9rem;
+      text-align: left;
+      max-width: 560px;
+      margin: 14px auto 0;
+    }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .link-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--rim);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .link-pill:hover { border-color: var(--cyan); }
+
+    section.card {
+      margin-top: 20px;
+      padding: 22px 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--rim);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    ol li { margin-bottom: 8px; }
+    ol strong { color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rim);
+      vertical-align: top;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+    }
+
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--rim);
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rim);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { border-color: var(--cyan); }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (forced-colors: active) {
+      .hero, section.card, .notice, .link-pill, .cmd-box, .copy-btn, .primary-btn {
+        border: 1px solid CanvasText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <svg class="spark-face" viewBox="0 0 112 76" role="img" aria-label="Spark glowing eyes">
+        <defs>
+          <linearGradient id="eyeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8fffd" />
+            <stop offset="35%" stop-color="#4ef2e8" />
+            <stop offset="100%" stop-color="#19c4bc" />
+          </linearGradient>
+        </defs>
+        <rect x="12" y="10" width="36" height="44" rx="16" fill="#4ef2e8" opacity="0.18" />
+        <rect x="64" y="10" width="36" height="44" rx="16" fill="#4ef2e8" opacity="0.18" />
+        <rect x="16" y="14" width="28" height="36" rx="12" fill="url(#eyeGrad)" />
+        <rect x="68" y="14" width="28" height="36" rx="12" fill="url(#eyeGrad)" />
+        <rect x="21" y="20" width="7" height="12" rx="3.5" fill="#ffffff" opacity="0.65" />
+        <rect x="73" y="20" width="7" height="12" rx="3.5" fill="#ffffff" opacity="0.65" />
+        <circle cx="37" cy="22" r="2.6" fill="#ffffff" opacity="0.85" />
+        <circle cx="89" cy="22" r="2.6" fill="#ffffff" opacity="0.85" />
+        <rect x="46" y="61" width="20" height="4" rx="2" fill="#4ef2e8" opacity="0.55" />
+      </svg>
+
+      <h1>Flash XIAO Robot Kit</h1>
+      <p class="subtitle">
+        One-click browser flasher for <strong>Spark</strong> — installs the complete <code>V1+M1+M2</code> Anti-Stall PID firmware onto your <strong>XIAO ESP32-S3 Plus</strong> with zero Python or ESP-IDF setup.
+      </p>
+
+      <div class="flash-actions">
+        <esp-web-install-button manifest="./manifest.json">
+          <button slot="activate" class="primary-btn" type="button">
+            <span aria-hidden="true">⚡</span>
+            <span>Connect &amp; Flash Firmware (v1.0.1)</span>
+          </button>
+          <div slot="unsupported" class="notice" role="alert">
+            <span aria-hidden="true">⚠️</span>
+            <span><strong>Browser not supported:</strong> Web Serial requires desktop <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>. You can still flash via the <code>esptool</code> command below.</span>
+          </div>
+          <div slot="not-allowed" class="notice" role="alert">
+            <span aria-hidden="true">🔒</span>
+            <span><strong>Serial access blocked:</strong> Open this page over HTTPS (GitHub Pages) in desktop Chrome or Edge and allow the serial port prompt.</span>
+          </div>
+        </esp-web-install-button>
+      </div>
+
+      <div class="links-row">
+        <a class="link-pill" href="https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.1">Download Android APK (v1.0.1)</a>
+        <a class="link-pill" href="https://github.com/AYproject/XIAO-Robot-Lab">GitHub Repo</a>
+        <a class="link-pill" href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">XIAO Robot Kit</a>
+        <a class="link-pill" href="https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/">Hardware Wiki</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>How to Flash (3 Steps)</h2>
+      <ol>
+        <li><strong>Connect via USB-C data cable</strong>: Plug the XIAO ESP32-S3 Plus (or bottom board USB-C with power switch ON) into your computer.</li>
+        <li><strong>Click “Connect &amp; Flash Firmware”</strong>: Choose the USB JTAG/Serial port in Chrome/Edge and wait ~20 seconds for flashing to finish.</li>
+        <li><strong>Pair with the Android App</strong>: Install <code>XIAO-Robot-Lab-v1.0.1.apk</code>, tap <strong>Connect</strong> (top-right), and select <code>XIAO-Robot-Kit</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Included Firmware Images (Production Profile · 16 MB DIO 80 MHz)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Offset</th>
+            <th>File</th>
+            <th>Size</th>
+            <th>SHA-256</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">0x0</td>
+            <td class="mono">bootloader.bin</td>
+            <td>20.6 KB</td>
+            <td class="mono">D8E5AE45…069E7</td>
+          </tr>
+          <tr>
+            <td class="mono">0x8000</td>
+            <td class="mono">partition-table.bin</td>
+            <td>3.0 KB</td>
+            <td class="mono">0F2C9AD4…07BB</td>
+          </tr>
+          <tr>
+            <td class="mono">0x10000</td>
+            <td class="mono">xiao_motor_firmware.bin</td>
+            <td>683.4 KB</td>
+            <td class="mono">79D71536…B157</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>CLI Fallback (<code>esptool</code>)</h2>
+      <div class="cmd-box">
+        <code id="esptool-cmd">esptool.py --chip esp32s3 --baud 460800 write_flash 0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 xiao_motor_firmware.bin</code>
+        <button class="copy-btn" type="button" id="copy-btn">Copy</button>
+      </div>
+      <p style="margin: 10px 0 0; color: var(--muted); font-size: 0.85rem;">
+        Tip: If your board already runs Sticky firmware, you only need offset <code>0x10000 xiao_motor_firmware.bin</code>. Flashing all three works on fresh or erased boards too.
+      </p>
+    </section>
+
+    <footer>
+      <p>
+        Open-source under <a href="https://github.com/AYproject/XIAO-Robot-Lab/blob/main/LICENSE">Apache-2.0</a> ·
+        Questions or builds? Join <a href="https://github.com/AYproject/XIAO-Robot-Lab/discussions">GitHub Discussions</a>.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    const copyBtn = document.getElementById('copy-btn');
+    const cmdEl = document.getElementById('esptool-cmd');
+    if (copyBtn && cmdEl) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmdEl.textContent || '');
+          copyBtn.textContent = 'Copied ✓';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        } catch (_) {
+          copyBtn.textContent = 'Select & Copy';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

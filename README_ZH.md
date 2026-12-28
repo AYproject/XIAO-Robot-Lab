@@ -7,12 +7,20 @@
 
 <p>
   <a href="./README.md">English</a> •
+  <a href="https://ayproject.github.io/XIAO-Robot-Lab/">⚡ 浏览器一键刷固件</a> •
   <a href="#实机演示">实机演示</a> •
   <a href="#下载安装">下载安装</a> •
   <a href="#硬件套件">硬件套件</a> •
   <a href="#核心特性">核心特性</a> •
   <a href="#实机截图">实机截图</a> •
   <a href="#快速开始">快速开始</a>
+</p>
+
+<p>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml/badge.svg" /></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?style=flat-square&color=39E8A0" /></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/AYproject/XIAO-Robot-Lab?style=flat-square&color=FFC54F" /></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Discussions-交流区-57B8FF?style=flat-square" /></a>
 </p>
 
 </div>
@@ -82,7 +90,8 @@
 
 ### 刷写小车固件（ESP32-S3）
 
-用 `esptool` 将预编译的 `xiao_motor_firmware.bin`（量产板型，SHA-256 `79D71536...965B157`）刷入 `0x10000` 应用分区：
+- **最简单（免装环境）：** 用桌面版 Chrome / Edge 打开 **[浏览器一键刷固件页](https://ayproject.github.io/XIAO-Robot-Lab/)**，插上 USB-C 约 20 秒直接刷入完整固件（含 `bootloader` + `partition-table` + `xiao_motor_firmware.bin`）。
+- **命令行方式：** 用 `esptool` 将预编译的 `xiao_motor_firmware.bin`（量产板型，SHA-256 `79D71536...965B157`）刷入 `0x10000` 应用分区：
 
 ```bash
 esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin

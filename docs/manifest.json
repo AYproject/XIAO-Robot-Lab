@@ -1,0 +1,16 @@
+{
+  "name": "XIAO Robot Lab Firmware (Spark)",
+  "version": "1.0.1",
+  "home_assistant_domain": "xiao_robot_lab",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "firmware/bootloader.bin", "offset": 0 },
+        { "path": "firmware/partition-table.bin", "offset": 32768 },
+        { "path": "firmware/xiao_motor_firmware.bin", "offset": 65536 }
+      ]
+    }
+  ]
+}
