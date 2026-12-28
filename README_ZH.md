@@ -120,6 +120,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 
 ## 进阶文档
 
+- **[自定义底盘接入指南 (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — 通过 20 字节 BLE 协议接入任意 ESP32 / Arduino / nRF52 小车（也可只用旧手机独立当桌面宠物）
 - **[本地 Ollama HTTPS 接入指南 (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve / Caddy / Cloudflare Tunnel
 - **[离线唤醒词 KWS 指南 (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — 可选接入 `Sherpa-ONNX Zipformer KWS`
 - **[固件基线说明 (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — 上游来源与防堵转 PID 说明

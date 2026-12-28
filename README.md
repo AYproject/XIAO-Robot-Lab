@@ -213,6 +213,7 @@ Tap any 1-tap preset inside **Settings → Cloud LLM API** and paste your own AP
 
 ## Docs
 
+- **[Bring Your Own Body (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — Connect any ESP32, Arduino, or nRF52 chassis over a 20-byte BLE protocol (or run standalone with just a spare phone)
 - **[Local Ollama over HTTPS (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve, Caddy & Cloudflare Tunnel setup
 - **[Offline Wake-Word KWS (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — Enable optional `Sherpa-ONNX Zipformer KWS` native assets
 - **[Firmware Baseline (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — Upstream attribution & Anti-Stall PID notes

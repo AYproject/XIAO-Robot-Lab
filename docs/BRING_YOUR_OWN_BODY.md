@@ -1,0 +1,90 @@
+# Bring Your Own Body (Any ESP32 / Arduino / nRF Chassis)
+
+You do **not** need a specific kit to experiment with **XIAO Robot Lab (Spark)**.
+
+- **No chassis at all?** Install the `v1.1.0` APK on any spare Android 8.0+ phone and run Spark as a standalone **OLED desk-pet** (expressions, voice, nightstand clock & 25/5 Pomodoro timer).
+- **Have an ESP32, ESP32-S3, Arduino, or nRF52 rover?** Implement the tiny **20-byte ASCII BLE GATT** contract below and the app will discover, handshake, and pilot your chassis automatically.
+
+---
+
+## 1. BLE Advertising & GATT Profile
+
+| Item | Value |
+| :--- | :--- |
+| **Service UUID** | `a2f39c10-7e4b-4d21-8a61-0f3bc9d15001` |
+| **Shared Characteristic UUID** | `a2f39c11-7e4b-4d21-8a61-0f3bc9d15001` *(Read, Write, Notify)* |
+| **Device Name (optional)** | Prefix `XIAO-Robot-Kit` *(app matches either the name prefix or the advertised Service UUID)* |
+
+After subscribing to notifications, the app sends plain ASCII frames with **no trailing newline** and max **20 bytes** per frame.
+
+---
+
+## 2. Handshake & Optional Capabilities
+
+1. **Required V1 handshake**:
+   - App sends: `RV1`
+   - Chassis responds (Notify): `V|1`
+2. **Optional capability query** *(sent right after `V|1`)*:
+   - App sends: `RC`
+   - Chassis responds: `C|2|DM,TD,WV,AP,TM` *(include only the tokens your chassis supports!)*
+
+| Token | Meaning | Enables |
+| :--- | :--- | :--- |
+| `DM` | Measured distance move (mm) | `M\|seq\|mm` |
+| `TD` | Measured rotation (degrees) | `T\|seq\|L\|deg` / `T\|seq\|R\|deg` |
+| `WV` | Wave / preset animations | `A\|seq\|id` |
+| `AP` | Dual-arm servo pose | `G\|seq\|l\|r\|ms` |
+| `TM` | Telemetry polling | `Q` → `I\|state\|batMv\|l\|r\|imu` |
+
+> If your board only replies `V|1` (and ignores `RC`), the app falls back cleanly to **V1 preset actions** (`A|seq|id`), direct wheel drive (`D|seq|l|r`), and emergency stop (`S|seq`).
+
+---
+
+## 3. Command & Response Frames
+
+Sequence numbers (`seq`) cycle from `1..65535` (skipping `0`).
+
+### Responses (Chassis → App via Notify)
+- `K|seq` — command **accepted** and physically started *(Spark waits for this before announcing a move!)*
+- `F|seq|code` *(or `F|seq|code|measurement`)* — **finished** (`0` ok, `1` cancelled, `2` timeout, `3` failed, `4` busy/stale seq, `5` invalid input)
+- `E|seq|code` — **rejected** immediately (same codes as above)
+
+### Commands (App → Chassis)
+| Frame | Description | Lease / Heartbeat |
+| :--- | :--- | :--- |
+| `S\|seq` | **Priority emergency stop** — must bypass busy/sequence checks, halt motors immediately, return `F\|seq\|0` | Immediate |
+| `D\|seq\|left\|right` | Direct wheel speed (`-90..90`) | Renewed every **`120 ms`** (recommended `~450 ms` watchdog) |
+| `A\|seq\|id` | Preset action: `1` wave, `2` handshake, `3` open_arms, `4` home, `5` greeting, `6` spin, `7` dance | Wait for task end → `F\|seq\|0` |
+| `M\|seq\|mm` | Signed distance move in mm (`-2000..2000`, optional `DM`) | App sends `P\|seq` every **`250 ms`** (recommended `~1200 ms` watchdog) |
+| `T\|seq\|L\|deg` / `R` | In-place turn in degrees (`1..360`, optional `TD`) | App sends `P\|seq` every **`250 ms`** (recommended `~1200 ms` watchdog) |
+| `G\|seq\|l\|r\|ms` | Arm servo target (`0..180°`, `100..2500 ms`, optional `AP`; client sends raw servo angle where left is inverted `180 - leftDeg`) | Wait for motion end → `F\|seq\|0` |
+| `Q` | Telemetry poll (optional `TM`) → respond `I\|state\|batMv\|lDeg\|rDeg\|imuReady` (`imuReady`: `0`/`1`, unset servo: `-1`) | Paused while busy/stopping |
+
+### Safety Rules Your Firmware Should Enforce
+1. **Stop on BLE disconnect**: Zero all motor PWM immediately in your GAP disconnect callback.
+2. **Stop on lease timeout**: If a `D` or `M`/`T` command stops receiving renewals/pings, brake to zero and send `F|seq|2`.
+3. **Never block `S|seq`**: Handle `S|seq` outside your motion task loop so emergency stop always wins.
+
+---
+
+## 4. Minimal Implementation Checklist (Arduino / ESP-IDF / Zephyr)
+
+```text
+1. Start BLE GATT server advertising SERVICE_UUID (a2f39c10-7e4b-4d21-8a61-0f3bc9d15001)
+2. Expose VALUE_UUID (a2f39c11-7e4b-4d21-8a61-0f3bc9d15001) with READ | WRITE | NOTIFY
+3. On write:
+   - "RV1"          -> notify("V|1")
+   - "RC"           -> notify("C|2|WV")        // start small! add DM,TD,AP,TM later
+   - "S|<seq>"      -> stopMotors(); notify("F|<seq>|0")
+   - "A|<seq>|<id>" -> notify("K|<seq>"); runPreset(id); notify("F|<seq>|0")
+   - "D|<seq>|<l>|<r>" -> setSpeed(l, r); resetWatchdog(); notify("K|<seq>")
+4. On BLE disconnect:
+   - stopMotors()
+```
+
+### Reference Implementations
+- Full ESP32-S3 production firmware in this repo: [`firmware/`](../firmware/)
+- Protocol parser & client (Android/Kotlin): [`Protocol.kt`](../app/src/main/java/com/ayproject/xiaorobotphone/robot/Protocol.kt) and [`StickyRobotClient.kt`](../app/src/main/java/com/ayproject/xiaorobotphone/robot/StickyRobotClient.kt)
+- Upstream chassis protocol repo: [XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky) (Apache-2.0)
+
+Built a custom body (Arduino, ESP32, nRF52, or 3D-printed tank)? Share a photo or link in **[GitHub Discussions](https://github.com/AYproject/XIAO-Robot-Lab/discussions)**!
