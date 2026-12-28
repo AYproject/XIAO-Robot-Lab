@@ -64,7 +64,7 @@ Most old smartphones already carry an OLED screen, dual cameras, dual mics, a sp
 ## What Makes Spark Different
 
 ### A face that actually feels alive
-Inspired by LOOI, EMO, and ChatGPT Voice Mode, Spark swaps stiff status text for a breathing dual-tone OLED face — rising `z Z` sleep particles, an orbiting thinking arc, a 7-bar liquid equalizer, tap-to-pet happy eyes, and a **100% text-free** voice call stage. When idle, flip into **OLED Nightstand Clock** or **25/5 Pomodoro Focus** mode with gentle time-of-day ambient tinting.
+Spark swaps stiff status text for a breathing dual-tone OLED face — rising `z Z` sleep particles, an orbiting thinking arc, a 7-bar liquid equalizer, tap-to-pet happy eyes, and a **100% text-free** voice call stage. When idle, flip into **OLED Nightstand Clock** or **25/5 Pomodoro Focus** mode with gentle time-of-day ambient tinting.
 
 ### Talks globally, without interrupting itself
 Pick the voice stack that fits where you live: **OpenAI** (`Whisper` + TTS), **ElevenLabs** (`eleven_multilingual_v2`), **Volcengine `Seed 2.0`**, or built-in **System Voice** across **6 languages** (`EN`, `ZH`, `JA`, `ES`, `KO`, `DE`). Everything routes through media loudspeaker output (`MODE_NORMAL` + `USAGE_MEDIA`) so older phones never slip into quiet earpiece call mode — plus a standby wake-word listener and an optional offline **Sherpa-ONNX KWS** bridge ([guide](./docs/WAKE_WORD_KWS.md)).
@@ -76,7 +76,7 @@ Most LLM robots happily say *"Done dancing!"* even when Bluetooth dropped ten se
 Fast offline `FaceDetector` tracks your face and turns the chassis safely in place, while CameraX keeps a live front/rear PiP preview (tap to flip). Before any frame goes to a vision model, Spark stamps a translucent green bearing ruler onto the **outgoing JPEG only** so the model stops confusing image-left with robot-left.
 
 ### Your models, cloud or self-hosted
-One-tap presets connect **OpenAI**, **Google Gemini**, **Groq**, **DeepSeek**, or **Volcengine Coding Plan** — or wrap your local **[Ollama](./docs/OLLAMA_HTTPS.md)** server in HTTPS via Tailscale Serve, Caddy, or Cloudflare Tunnel. Simple actions (wave, spin, dance, stop, screwdriver delivery) also work offline with zero API keys.
+One-tap presets connect **OpenAI**, **Google Gemini**, **Groq**, **DeepSeek**, or **Volcengine Coding Plan** — or wrap your local **[Ollama](./docs/OLLAMA_HTTPS.md)** server in HTTPS via Tailscale Serve, Caddy, or Cloudflare Tunnel. Core actions (wave, spin, dance, stop) also work offline with zero API keys.
 
 <details>
 <summary><strong>🛠️ 3 real-world bugs that shaped this design (engineering notes)</strong></summary>
@@ -168,7 +168,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 | **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | **Local Ollama (HTTPS)** | `https://<host>/v1` | `qwen2.5:7b` / `llama3.2-vision` — **[Guide](./docs/OLLAMA_HTTPS.md)** |
 | **Volcengine Coding Plan** | *(your plan endpoint)* | `deepseek-v4.1-flash-1214` *(speech locked to `/api/v3/plan/`)* |
-| **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, screwdriver) |
+| **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, move, stop) |
 
 </details>
 
@@ -254,7 +254,6 @@ app/src/main/java/com/ayproject/xiaorobotphone/
 ## Acknowledgments & License
 
 - Reference chassis: [Seeed Studio XIAO Robot Kit](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/) • Upstream BLE baseline: [XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)
-- Companion UX inspired by **LOOI**, **EMO**, **Loona**, and **ChatGPT Voice Mode**
 - Thanks to [@flaviomartil](https://github.com/flaviomartil) for improving `docs/OLLAMA_HTTPS.md` (PR #6)
 
 Released under the [Apache License 2.0](LICENSE).

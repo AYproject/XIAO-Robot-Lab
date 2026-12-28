@@ -64,7 +64,7 @@
 ## 核心亮点
 
 ### 真正“有生命感”的表情脸
-参考 LOOI、EMO 和 ChatGPT 语音模式，Spark 用双色呼吸光场、漂浮 `z Z` 睡眠粒子、思考轨道光环、7 柱声波均衡器和摸头笑眼代替冰冷状态文字；语音通话态 **100% 零文字**。放桌上不用连车时，还能一键切到 **OLED 床头时钟** 或 **25/5 番茄钟**，并带昼夜环境色调。
+Spark 用双色呼吸光场、漂浮 `z Z` 睡眠粒子、思考轨道光环、7 柱声波均衡器和摸头笑眼代替冰冷状态文字；语音通话态 **100% 零文字**。放桌上不用连车时，还能一键切到 **OLED 床头时钟** 或 **25/5 番茄钟**，并带昼夜环境色调。
 
 ### 全球通用语音，且不再自言自语
 支持 **OpenAI**（`Whisper` + TTS）、**ElevenLabs**（`eleven_multilingual_v2`）、**豆包 `Seed 2.0`** 以及系统自带语音，全面覆盖 **6 国语言**（`中 / 英 / 日 / 西 / 韩 / 德`）。音频强制走媒体外放通道（`MODE_NORMAL` + `USAGE_MEDIA`），避免老手机误入听筒小音量；同时自带待机唤醒词，并预留离线 **Sherpa-ONNX KWS** 桥接（[配置指南](./docs/WAKE_WORD_KWS.md)）。
@@ -76,7 +76,7 @@
 内置离线 `FaceDetector` 负责低延迟眼神追随和原地安全追人，CameraX 支持前/后摄画中画实时切换。向视觉模型上传图片前，仅在**发给模型的 JPEG 顶部**压制绿色空间方位标尺，彻底解决 VLM 搞混“画面左侧”和“小车左侧”的问题。
 
 ### 云端或本地模型随心换
-设置内一键切换 **OpenAI / Gemini / Groq / DeepSeek / 火山 Coding Plan**，也可按 **[Ollama HTTPS 指南](./docs/OLLAMA_HTTPS.md)** 用 Tailscale Serve、Caddy 或 Cloudflare Tunnel 接入本地大模型。基础动作（挥手/跳舞/转圈/急停/递螺丝刀）无需联网也能离线响应。
+设置内一键切换 **OpenAI / Gemini / Groq / DeepSeek / 火山 Coding Plan**，也可按 **[Ollama HTTPS 指南](./docs/OLLAMA_HTTPS.md)** 用 Tailscale Serve、Caddy 或 Cloudflare Tunnel 接入本地大模型。基础动作（挥手 / 跳舞 / 转圈 / 急停）无需联网也能离线响应。
 
 <details>
 <summary><strong>🛠️ 实测踩出来的 3 个真实工程坑（点开查看）</strong></summary>
@@ -168,7 +168,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 | **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | **本地 Ollama (HTTPS)** | `https://<host>/v1` | `qwen2.5:7b` / `llama3.2-vision` — **[部署指南](./docs/OLLAMA_HTTPS.md)** |
 | **火山 Coding Plan** | *（套餐对应地址）* | `deepseek-v4.1-flash-1214` |
-| **离线规则** | *（无需填写）* | 内置解析器（挥手 / 跳舞 / 转圈 / 递螺丝刀） |
+| **离线规则** | *（无需填写）* | 内置解析器（挥手 / 跳舞 / 转圈 / 移动 / 急停） |
 
 > **费用提醒**：豆包语音接口已锁定为 `openspeech.bytedance.com/api/v3/plan/...`（不使用 `ark.cn-beijing.volces.com/api/v3`），以保持在火山引擎 Coding Plan 套餐内。
 
@@ -220,7 +220,6 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 ## 致谢与协议
 
 - 参考底盘：[Seeed Studio XIAO Robot Kit](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/) • 上游 BLE 协议基线：[XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)
-- 交互灵感：**LOOI**、**EMO**、**Loona** 与 **ChatGPT 语音模式**
 - 感谢 [@flaviomartil](https://github.com/flaviomartil)（PR #6）完善 `docs/OLLAMA_HTTPS.md`
 
 本项目基于 [Apache License 2.0](LICENSE) 开源。
