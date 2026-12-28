@@ -187,6 +187,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
         <li><strong>MCU:</strong> XIAO ESP32-S3 Plus (dual-core LX7 @ 240 MHz, 8 MB PSRAM, 16 MB Flash, BLE 5.0)</li>
         <li><strong>Board:</strong> 2× GC9112 motor drivers, 4× PWM servo ports, onboard <strong>LSM6DS3TR-C</strong> 6-axis IMU, 2S LiPo charging, Grove ports</li>
         <li><strong>Actuators:</strong> 2× N20 encoder-geared DC motors, 2× Feetech FT1190M metal-gear servos</li>
+        <li><strong>3D Enclosure:</strong> <a href="https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design">Reference STL/CAD on MakerWorld</a> (by Seeed Studio, <code>CC BY-NC-SA 4.0</code>)</li>
         <li><strong>Links:</strong> <a href="./firmware/">Firmware Source</a> • <a href="https://ayproject.github.io/XIAO-Robot-Lab/">1-Click Flasher</a> • <a href="https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/">Official Wiki</a> • <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">Hardware Page</a></li>
       </ul>
     </td>
@@ -200,6 +201,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 ## Docs & Source Map
 
 - **[Bring Your Own Body (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — 20-byte BLE contract for custom ESP32 / Arduino / nRF52 chassis
+- **[3D Enclosure Reference Design (MakerWorld)](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design)** — Free STL/CAD shell with articulated arms & phone cradle (`CC BY-NC-SA 4.0`)
 - **[Local Ollama over HTTPS (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve, Caddy (Bearer auth) & Cloudflare Tunnel
 - **[Offline Wake-Word KWS (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — Add optional `Sherpa-ONNX Zipformer KWS` native assets
 - **[Firmware Baseline (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — Upstream attribution & Anti-Stall Boost PID notes

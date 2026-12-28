@@ -82,8 +82,9 @@ Sequence numbers (`seq`) cycle from `1..65535` (skipping `0`).
    - stopMotors()
 ```
 
-### Reference Implementations
+### Reference Implementations & 3D Shell
 - Full ESP32-S3 production firmware in this repo: [`firmware/`](../firmware/)
+- Reference 3D enclosure (STL/CAD, mobile cradle & articulated arms): [XIAO Robot Kit 3D Enclosure Reference Design on MakerWorld](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design) *(by Seeed Studio, `CC BY-NC-SA 4.0` — linked rather than redistributed to keep this repo purely Apache-2.0)*
 - Protocol parser & client (Android/Kotlin): [`Protocol.kt`](../app/src/main/java/com/ayproject/xiaorobotphone/robot/Protocol.kt) and [`StickyRobotClient.kt`](../app/src/main/java/com/ayproject/xiaorobotphone/robot/StickyRobotClient.kt)
 - Upstream chassis protocol repo: [XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky) (Apache-2.0)
 

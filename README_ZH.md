@@ -189,6 +189,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
         <li><strong>主控：</strong> XIAO ESP32-S3 Plus（双核 LX7 @ 240 MHz，8 MB PSRAM，16 MB Flash，BLE 5.0）</li>
         <li><strong>底板：</strong> 双路 GC9112 电机驱动、4 路 PWM 舵机口、板载 <strong>LSM6DS3TR-C</strong> 六轴 IMU、2S 锂电充放、Grove 扩展口</li>
         <li><strong>执行器：</strong> 2× N20 编码器减速电机、2× 飞特 FT1190M 金属齿轮舵机</li>
+        <li><strong>3D 外壳：</strong> <a href="https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design">MakerWorld 参考 STL/CAD 模型</a>（Seeed Studio 发布，<code>CC BY-NC-SA 4.0</code>）</li>
         <li><strong>相关链接：</strong> <a href="./firmware/">固件源码</a> • <a href="https://ayproject.github.io/XIAO-Robot-Lab/">一键刷机页</a> • <a href="https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/">官方 Wiki</a> • <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">硬件页面</a></li>
       </ul>
     </td>
@@ -202,6 +203,7 @@ esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_mo
 ## 进阶文档与目录
 
 - **[自定义底盘接入指南 (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — 通过 20 字节 BLE 协议接入任意 ESP32 / Arduino / nRF52 小车
+- **[3D 打印外壳参考设计（MakerWorld）](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design)** — 免费 STL/CAD 手机支架与双臂外壳模型（`CC BY-NC-SA 4.0`）
 - **[本地 Ollama HTTPS 接入指南 (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve / Caddy（Bearer 鉴权）/ Cloudflare Tunnel
 - **[离线唤醒词 KWS 指南 (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — 按需接入 `Sherpa-ONNX Zipformer KWS`
 - **[固件基线说明 (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — 上游来源与防堵转 PID 说明
