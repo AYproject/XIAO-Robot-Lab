@@ -194,7 +194,10 @@ Tap any 1-tap preset inside **Settings → Cloud LLM API** and paste your own AP
 | **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
 | **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | **Volcengine Coding Plan** | *(your plan endpoint)* | `deepseek-v4.1-flash-1214` |
+| **Ollama (local)** | `https://<your-https-host>/v1` | *(any pulled model, e.g. `llama3.2`)* |
 | **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, screwdriver) |
+
+For local Ollama, a LAN address such as `http://192.168.x.x:11434/v1` will not work because Spark keeps cleartext traffic off. Put Ollama behind HTTPS first (Tailscale Serve, Caddy, or Cloudflare Tunnel) and use the resulting `https://.../v1` address: see [`docs/ollama-https.md`](docs/ollama-https.md). Spark requires a non-empty API key value for the request, but Ollama ignores it, so `ollama` works as the key.
 
 - **Voice outside China:** Switch **Voice & Speaker** to **`System TTS`** — uses your phone's built-in `SpeechRecognizer` and `TextToSpeech` with zero extra API account needed.
 - **Volcengine Coding Plan users:** Select **`Seed 2.0`** (endpoints in `VolcSpeechProtocol.kt` are strictly locked to `openspeech.bytedance.com/api/v3/plan/...` to stay inside plan quotas).
