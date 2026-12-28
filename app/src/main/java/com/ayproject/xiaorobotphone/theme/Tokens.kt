@@ -1,6 +1,7 @@
 package com.ayproject.xiaorobotphone.theme
 
 import androidx.compose.ui.graphics.Color
+import com.ayproject.xiaorobotphone.agent.AppLanguage
 
 enum class RobotMood {
     OFFLINE,
@@ -93,8 +94,35 @@ fun secondaryAuraFor(mood: RobotMood): Color = when (mood) {
 
 fun eyeGlowFor(mood: RobotMood): Color = eyeColorFor(mood).copy(alpha = 0.28f)
 
-fun moodLabelFor(mood: RobotMood, isEn: Boolean = false): String = if (isEn) {
-    when (mood) {
+fun ambientTintForHour(hour24: Int): Color = when (hour24) {
+    in 7..17 -> Color(0xFF142A3A).copy(alpha = 0.08f)  // Crisp daylight cyan
+    in 18..22 -> Color(0xFF3B2412).copy(alpha = 0.12f) // Warm evening amber
+    else -> Color(0xFF1A1633).copy(alpha = 0.18f)      // Quiet late-night indigo
+}
+
+fun moodLabelFor(mood: RobotMood, isEn: Boolean = false): String =
+    moodLabelFor(mood, if (isEn) AppLanguage.EN else AppLanguage.ZH)
+
+fun moodLabelFor(mood: RobotMood, lang: AppLanguage): String = when (lang) {
+    AppLanguage.ZH -> when (mood) {
+        RobotMood.OFFLINE -> "呼呼大睡中"
+        RobotMood.IDLE -> "我在呢"
+        RobotMood.LISTENING -> "我在听"
+        RobotMood.THINKING -> "思考中"
+        RobotMood.SPEAKING -> ""
+        RobotMood.MOVING -> "出发啦"
+        RobotMood.WAVING -> "嗨～"
+        RobotMood.DANCING -> "摇摆起来！"
+        RobotMood.SHY -> "哎呀好害羞"
+        RobotMood.CURIOUS -> "咦，这是啥？"
+        RobotMood.EXCITED -> "耶，超开心！"
+        RobotMood.READY_PLAN -> "准备就绪"
+        RobotMood.DONE -> "搞定啦！"
+        RobotMood.OOPS -> "稍等一下～"
+        RobotMood.STOPPED -> "已急停"
+        RobotMood.ERROR -> "哎呀，出错了"
+    }
+    AppLanguage.EN -> when (mood) {
         RobotMood.OFFLINE -> "Sleeping"
         RobotMood.IDLE -> "Ready"
         RobotMood.LISTENING -> "Listening"
@@ -112,23 +140,76 @@ fun moodLabelFor(mood: RobotMood, isEn: Boolean = false): String = if (isEn) {
         RobotMood.STOPPED -> "Stopped"
         RobotMood.ERROR -> "Oops, error"
     }
-} else {
-    when (mood) {
-        RobotMood.OFFLINE -> "呼呼大睡中"
-        RobotMood.IDLE -> "我在呢"
-        RobotMood.LISTENING -> "我在听"
-        RobotMood.THINKING -> "思考中"
+    AppLanguage.JA -> when (mood) {
+        RobotMood.OFFLINE -> "おやすみ中"
+        RobotMood.IDLE -> "準備OK"
+        RobotMood.LISTENING -> "聞いています"
+        RobotMood.THINKING -> "考え中…"
         RobotMood.SPEAKING -> ""
-        RobotMood.MOVING -> "出发啦"
-        RobotMood.WAVING -> "嗨～"
-        RobotMood.DANCING -> "摇摆起来！"
-        RobotMood.SHY -> "哎呀好害羞"
-        RobotMood.CURIOUS -> "咦，这是啥？"
-        RobotMood.EXCITED -> "耶，超开心！"
-        RobotMood.READY_PLAN -> "准备就绪"
-        RobotMood.DONE -> "搞定啦！"
-        RobotMood.OOPS -> "稍等一下～"
-        RobotMood.STOPPED -> "已急停"
-        RobotMood.ERROR -> "哎呀，出错了"
+        RobotMood.MOVING -> "移動中"
+        RobotMood.WAVING -> "やあ！"
+        RobotMood.DANCING -> "ダンス中！"
+        RobotMood.SHY -> "照れちゃう…"
+        RobotMood.CURIOUS -> "なんだろう？"
+        RobotMood.EXCITED -> "やったー！"
+        RobotMood.READY_PLAN -> "準備完了"
+        RobotMood.DONE -> "完了！"
+        RobotMood.OOPS -> "ちょっと待って"
+        RobotMood.STOPPED -> "停止しました"
+        RobotMood.ERROR -> "エラー"
+    }
+    AppLanguage.ES -> when (mood) {
+        RobotMood.OFFLINE -> "Durmiendo"
+        RobotMood.IDLE -> "Listo"
+        RobotMood.LISTENING -> "Escuchando"
+        RobotMood.THINKING -> "Pensando…"
+        RobotMood.SPEAKING -> ""
+        RobotMood.MOVING -> "En marcha"
+        RobotMood.WAVING -> "¡Hola!"
+        RobotMood.DANCING -> "¡A bailar!"
+        RobotMood.SHY -> "¡Qué pena!"
+        RobotMood.CURIOUS -> "¿Qué es eso?"
+        RobotMood.EXCITED -> "¡Genial!"
+        RobotMood.READY_PLAN -> "Todo listo"
+        RobotMood.DONE -> "¡Hecho!"
+        RobotMood.OOPS -> "Un momento…"
+        RobotMood.STOPPED -> "Detenido"
+        RobotMood.ERROR -> "Ups, error"
+    }
+    AppLanguage.KO -> when (mood) {
+        RobotMood.OFFLINE -> "자는 중"
+        RobotMood.IDLE -> "준비 완료"
+        RobotMood.LISTENING -> "듣는 중"
+        RobotMood.THINKING -> "생각 중…"
+        RobotMood.SPEAKING -> ""
+        RobotMood.MOVING -> "이동 중"
+        RobotMood.WAVING -> "안녕!"
+        RobotMood.DANCING -> "신난다!"
+        RobotMood.SHY -> "부끄러워…"
+        RobotMood.CURIOUS -> "어, 뭐지?"
+        RobotMood.EXCITED -> "최고야!"
+        RobotMood.READY_PLAN -> "준비됨"
+        RobotMood.DONE -> "완료!"
+        RobotMood.OOPS -> "잠깐만요…"
+        RobotMood.STOPPED -> "정지됨"
+        RobotMood.ERROR -> "오류 발생"
+    }
+    AppLanguage.DE -> when (mood) {
+        RobotMood.OFFLINE -> "Schläft"
+        RobotMood.IDLE -> "Bereit"
+        RobotMood.LISTENING -> "Ich höre zu"
+        RobotMood.THINKING -> "Denke nach…"
+        RobotMood.SPEAKING -> ""
+        RobotMood.MOVING -> "Unterwegs"
+        RobotMood.WAVING -> "Hey!"
+        RobotMood.DANCING -> "Abtanzen!"
+        RobotMood.SHY -> "Oh, schüchtern!"
+        RobotMood.CURIOUS -> "Hm, was ist das?"
+        RobotMood.EXCITED -> "Super!"
+        RobotMood.READY_PLAN -> "Alles bereit"
+        RobotMood.DONE -> "Fertig!"
+        RobotMood.OOPS -> "Moment…"
+        RobotMood.STOPPED -> "Gestoppt"
+        RobotMood.ERROR -> "Ups, Fehler"
     }
 }

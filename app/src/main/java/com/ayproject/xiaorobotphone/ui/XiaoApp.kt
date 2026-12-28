@@ -82,9 +82,11 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WavingHand
@@ -135,6 +137,8 @@ import com.ayproject.xiaorobotphone.agent.AppLanguage
 import com.ayproject.xiaorobotphone.agent.CameraFacing
 import com.ayproject.xiaorobotphone.agent.CameraSwitchCommand
 import com.ayproject.xiaorobotphone.agent.ChatTurn
+import com.ayproject.xiaorobotphone.agent.DeskMode
+import com.ayproject.xiaorobotphone.agent.ElevenLabsVoiceClient
 import com.ayproject.xiaorobotphone.agent.ExecutedStepSummary
 import com.ayproject.xiaorobotphone.agent.FaceGazeUpdate
 import com.ayproject.xiaorobotphone.agent.FollowVoiceCommand
@@ -142,6 +146,8 @@ import com.ayproject.xiaorobotphone.agent.LiveVoiceCallbacks
 import com.ayproject.xiaorobotphone.agent.LlmConfig
 import com.ayproject.xiaorobotphone.agent.LocalSttHelper
 import com.ayproject.xiaorobotphone.agent.LocalTtsHelper
+import com.ayproject.xiaorobotphone.agent.OfflineWakeWordEngine
+import com.ayproject.xiaorobotphone.agent.OpenAiVoiceClient
 import com.ayproject.xiaorobotphone.agent.PlanResult
 import com.ayproject.xiaorobotphone.agent.PlannerMode
 import com.ayproject.xiaorobotphone.agent.ProactiveDecision
@@ -151,11 +157,13 @@ import com.ayproject.xiaorobotphone.agent.ProactiveInput
 import com.ayproject.xiaorobotphone.agent.RobotBodyState
 import com.ayproject.xiaorobotphone.agent.SpatialMemory
 import com.ayproject.xiaorobotphone.agent.TtsResult
+import com.ayproject.xiaorobotphone.agent.UiStrings
 import com.ayproject.xiaorobotphone.agent.VisionIntent
 import com.ayproject.xiaorobotphone.agent.VisionService
 import com.ayproject.xiaorobotphone.agent.VisualFollowController
 import com.ayproject.xiaorobotphone.agent.VoiceMode
 import com.ayproject.xiaorobotphone.agent.VolcVoiceClient
+import com.ayproject.xiaorobotphone.agent.stringsFor
 import com.ayproject.xiaorobotphone.agent.askVisionJson
 import com.ayproject.xiaorobotphone.agent.buildSearchSystemPrompt
 import com.ayproject.xiaorobotphone.agent.deliverScrewdriverReply
@@ -196,8 +204,10 @@ import com.ayproject.xiaorobotphone.robot.TurnDirection
 import com.ayproject.xiaorobotphone.robot.describeStep
 import com.ayproject.xiaorobotphone.theme.RobotMood
 import com.ayproject.xiaorobotphone.theme.XiaoColors
+import com.ayproject.xiaorobotphone.theme.ambientTintForHour
 import com.ayproject.xiaorobotphone.theme.eyeColorFor
 import com.ayproject.xiaorobotphone.theme.secondaryAuraFor
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -242,6 +252,21 @@ private val VOICE_PRESETS = listOf(
     VoicePreset("VV 女声", "VV", "zh_female_vv_uranus_bigtts")
 )
 
+private val OPENAI_TTS_VOICES = listOf("nova", "alloy", "echo", "onyx", "shimmer")
+
+private fun quickPromptLabel(chip: QuickPrompt, s: UiStrings): String = when (chip.cmdEn) {
+    "Who are you?" -> s.chipWho
+    "Bring me the screwdriver" -> s.chipScrewdriver
+    "Follow me" -> s.chipFollow
+    "Find my cup" -> s.chipFindCup
+    "Look at me" -> s.chipLook
+    "Dance" -> s.chipDance
+    "Greet me" -> s.chipGreet
+    "Spin around" -> s.chipSpin
+    "Handshake" -> s.chipHandshake
+    else -> s.chipDemo
+}
+
 private fun isMostlyEnglish(text: String): Boolean {
     val letters = text.count { it in 'a'..'z' || it in 'A'..'Z' }
     val cjk = text.count { it.code in 0x4E00..0x9FFF }
@@ -262,7 +287,9 @@ class XiaoController(
     val planRows = mutableStateListOf<PlanRowItem>()
 
     var appLanguage by mutableStateOf(AppLanguage.ZH)
-    val isEn: Boolean get() = appLanguage == AppLanguage.EN
+    val isEn: Boolean get() = appLanguage != AppLanguage.ZH
+    val strings: UiStrings get() = stringsFor(appLanguage)
+    var deskMode by mutableStateOf(DeskMode.COMPANION)
 
     var status by mutableStateOf("轻触右上角连接小车")
     var replyText by mutableStateOf("")
@@ -300,6 +327,11 @@ class XiaoController(
     var plannerMode by mutableStateOf(PlannerMode.LOCAL)
     var voiceMode by mutableStateOf(VoiceMode.VOLC)
     var ttsSpeaker by mutableStateOf(LlmConfig().ttsSpeaker)
+    var openaiVoiceApiKey by mutableStateOf("")
+    var openaiTtsVoice by mutableStateOf(LlmConfig().openaiTtsVoice)
+    var openaiSttModel by mutableStateOf(LlmConfig().openaiSttModel)
+    var elevenLabsApiKey by mutableStateOf("")
+    var elevenLabsVoiceId by mutableStateOf(LlmConfig().elevenLabsVoiceId)
     var llmBaseUrl by mutableStateOf(LlmConfig().baseUrl)
     var llmModel by mutableStateOf(LlmConfig().model)
     var llmApiKey by mutableStateOf("")
@@ -308,7 +340,9 @@ class XiaoController(
     var autoFollowEnabled by mutableStateOf(false)
     var proactiveEnabled by mutableStateOf(true)
     var wakeWordEnabled by mutableStateOf(false)
+    var standbyWakeEnabled by mutableStateOf(false)
     var wakeAwakeUntilMs by mutableStateOf(0L)
+    var wakeBackendLabel by mutableStateOf("SpeechRecognizer")
     var searchingTarget by mutableStateOf("")
     var videoPreviewOn by mutableStateOf(false)
     var cameraFacing by mutableStateOf(CameraFacing.FRONT)
@@ -317,8 +351,11 @@ class XiaoController(
     var faceGazeY by mutableStateOf(0.0)
 
     private val volcVoice = VolcVoiceClient(context)
+    private val openAiVoice = OpenAiVoiceClient(context)
+    private val elevenLabsVoice = ElevenLabsVoiceClient(context)
     private val localStt = LocalSttHelper(context)
     private val localTts = LocalTtsHelper(context)
+    private val wakeEngine = OfflineWakeWordEngine(context)
     val visionService = VisionService(context)
     private val spatialMemory = SpatialMemory()
     private val proactive = ProactiveEngine()
@@ -475,13 +512,20 @@ class XiaoController(
         plannerMode = cfg.mode
         voiceMode = cfg.voiceMode
         ttsSpeaker = cfg.ttsSpeaker
+        openaiVoiceApiKey = cfg.openaiVoiceApiKey
+        openaiTtsVoice = cfg.openaiTtsVoice
+        openaiSttModel = cfg.openaiSttModel
+        elevenLabsApiKey = cfg.elevenLabsApiKey
+        elevenLabsVoiceId = cfg.elevenLabsVoiceId
         llmBaseUrl = cfg.baseUrl
         llmModel = cfg.model
         llmApiKey = cfg.apiKey
         appLanguage = cfg.language
         wakeWordEnabled = cfg.wakeWordEnabled
+        standbyWakeEnabled = cfg.standbyWakeEnabled
+        wakeBackendLabel = wakeEngine.activeBackend().label
         if (!ready) {
-            status = t("轻触右上角连接小车", "Tap top-right to connect")
+            status = strings.connectHint
         }
     }
 
@@ -493,8 +537,14 @@ class XiaoController(
         timeoutMs = 12000,
         voiceMode = voiceMode,
         ttsSpeaker = ttsSpeaker,
+        openaiVoiceApiKey = openaiVoiceApiKey,
+        openaiTtsVoice = openaiTtsVoice,
+        openaiSttModel = openaiSttModel,
+        elevenLabsApiKey = elevenLabsApiKey,
+        elevenLabsVoiceId = elevenLabsVoiceId,
         language = appLanguage,
-        wakeWordEnabled = wakeWordEnabled
+        wakeWordEnabled = wakeWordEnabled,
+        standbyWakeEnabled = standbyWakeEnabled
     )
 
     fun persistConfig(silent: Boolean = false) {
@@ -513,11 +563,59 @@ class XiaoController(
     fun selectLanguage(lang: AppLanguage) {
         appLanguage = lang
         persistConfig(silent = true)
-        status = if (ready) {
-            t("已就绪", "Connected & ready")
-        } else {
-            t("轻触右上角连接小车", "Tap top-right to connect")
+        status = if (ready) strings.online else strings.connectHint
+        if (standbyWakeEnabled && !listening && visible) {
+            wakeEngine.stop()
+            startStandbyWakeIfNeeded()
         }
+    }
+
+    private fun resolvedOpenAiVoiceKey(): String =
+        openaiVoiceApiKey.trim().ifEmpty {
+            if (llmBaseUrl.contains("openai.com", ignoreCase = true)) llmApiKey.trim() else ""
+        }
+
+    fun setStandbyWake(enabled: Boolean) {
+        standbyWakeEnabled = enabled
+        persistConfig(silent = true)
+        if (!enabled) {
+            wakeEngine.stop()
+            return
+        }
+        askPermissions(listOf(Manifest.permission.RECORD_AUDIO)) { ok ->
+            if (!ok) {
+                standbyWakeEnabled = false
+                persistConfig(silent = true)
+                status = strings.micPermReq
+                return@askPermissions
+            }
+            wakeBackendLabel = wakeEngine.activeBackend().label
+            if (!listening && visible) startStandbyWakeIfNeeded()
+        }
+    }
+
+    private fun startStandbyWakeIfNeeded() {
+        if (!standbyWakeEnabled || listening || !visible) return
+        val ok = wakeEngine.start(appLanguage) { keyword, remainder, backend ->
+            mainHandler.post {
+                if (!visible || listening) return@post
+                wakeBackendLabel = backend.label
+                appendLog("* standby wake($backend): $keyword")
+                deskMode = DeskMode.COMPANION
+                flashMood(false, "curious", 2600L)
+                if (remainder.isNotEmpty()) {
+                    planCommand(executeAfterPlan = true, inputOverride = remainder)
+                } else {
+                    replyText = strings.wakeAck
+                    speakReply(strings.wakeAck)
+                }
+            }
+        }
+        if (ok) appendLog("standby wake active (${wakeEngine.activeBackend().label})")
+    }
+
+    private fun stopStandbyWake() {
+        if (wakeEngine.isRunning()) wakeEngine.stop()
     }
 
     fun selectVoicePreset(speakerId: String) {
@@ -533,33 +631,43 @@ class XiaoController(
 
     fun selectVoiceMode(mode: VoiceMode) {
         if (listening) {
-            listening = false
-            voiceSpeaking = false
-            voicePreparing = false
-            videoPreviewOn = false
-            visionService.attachPreview(lifecycleOwner, null, cameraFacing)
-            volcVoice.stopLiveSession()
-            localStt.stop()
+            stopActiveVoiceSession()
         }
         voiceMode = mode
         persistConfig(silent = true)
-        status = if (mode == VoiceMode.VOLC) {
-            t("已启用豆包实时语音 2.0（媒体外放）", "Seed Voice 2.0 active (Media speaker)")
-        } else {
-            t("已切换为离线系统语音", "Offline system TTS active")
+        status = when (mode) {
+            VoiceMode.VOLC -> t("已启用豆包实时语音 2.0（媒体外放）", "Seed Voice 2.0 active (Media speaker)")
+            VoiceMode.OPENAI -> "OpenAI Whisper + TTS active"
+            VoiceMode.ELEVENLABS -> "ElevenLabs TTS + SpeechRecognizer active"
+            VoiceMode.LOCAL -> t("已切换为离线系统语音", "Offline system TTS active")
         }
+    }
+
+    private fun stopActiveVoiceSession() {
+        listening = false
+        voiceSpeaking = false
+        voicePreparing = false
+        gentleError = false
+        videoPreviewOn = false
+        visionService.attachPreview(lifecycleOwner, null, cameraFacing)
+        volcVoice.stopLiveSession()
+        openAiVoice.stopLiveSession()
+        elevenLabsVoice.stopSpeaking()
+        localStt.stop()
     }
 
     fun onForeground() {
         visible = true
         refreshBluetoothState()
         startProactiveLoop()
+        startStandbyWakeIfNeeded()
     }
 
     fun onBackground() {
         if (awaitingPermissionDialog) return
         visible = false
         stopProactiveLoop()
+        stopStandbyWake()
         planEpoch++
         remoteEpoch++
         activeRemoteTag = null
@@ -569,14 +677,11 @@ class XiaoController(
         followCtrl.reset()
         stopScan()
         if (listening) {
-            listening = false
-            voiceSpeaking = false
-            videoPreviewOn = false
-            visionService.attachPreview(lifecycleOwner, null, cameraFacing)
-            volcVoice.stopLiveSession()
-            localStt.stop()
+            stopActiveVoiceSession()
         } else {
             volcVoice.stopSpeaking()
+            openAiVoice.stopSpeaking()
+            elevenLabsVoice.stopSpeaking()
         }
         if (eyeTrackingEnabled) {
             faceDetected = false
@@ -588,9 +693,13 @@ class XiaoController(
 
     fun shutdown() {
         stopProactiveLoop()
+        stopStandbyWake()
+        wakeEngine.shutdown()
         stopScan()
         visionService.shutdown()
         volcVoice.shutdown()
+        openAiVoice.shutdown()
+        elevenLabsVoice.shutdown()
         localTts.shutdown()
         robotClient.disconnect(t("页面已退出", "Closed"))
         scope.cancel()
@@ -710,22 +819,63 @@ class XiaoController(
         liveSceneSummary = buildLiveSceneSummary()
     )
 
+    fun speakReplyPublic(text: String) = speakReply(text)
+
     private fun speakReply(text: String, forceEn: Boolean? = null) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return
-        val speakAsEn = forceEn ?: isEn
-        if (voiceMode == VoiceMode.VOLC && llmApiKey.trim().isNotEmpty()) {
-            voicePreparing = true
-            scope.launch {
-                val res = volcVoice.speak(trimmed, llmApiKey, ttsSpeaker)
-                if (!voiceSpeaking) voicePreparing = false
-                if (res == TtsResult.ERROR && !emergencyLatched) {
-                    appendLog("! Volc TTS error (offline fallback suppressed)")
+        val speakLang = if (forceEn == true && appLanguage == AppLanguage.ZH) AppLanguage.EN else appLanguage
+        when (voiceMode) {
+            VoiceMode.VOLC -> {
+                if (llmApiKey.trim().isNotEmpty()) {
+                    voicePreparing = true
+                    scope.launch {
+                        val res = volcVoice.speak(trimmed, llmApiKey, ttsSpeaker)
+                        if (!voiceSpeaking) voicePreparing = false
+                        if (res == TtsResult.ERROR && !emergencyLatched) {
+                            appendLog("! Volc TTS error (offline fallback suppressed)")
+                        }
+                    }
+                } else {
+                    voicePreparing = false
+                    localTts.speak(trimmed, speakLang)
                 }
             }
-        } else {
-            voicePreparing = false
-            localTts.speak(trimmed, speakAsEn)
+            VoiceMode.OPENAI -> {
+                val key = resolvedOpenAiVoiceKey()
+                if (key.isNotEmpty()) {
+                    voicePreparing = true
+                    scope.launch {
+                        val res = openAiVoice.speak(trimmed, key, openaiTtsVoice)
+                        if (!voiceSpeaking) voicePreparing = false
+                        if (res == TtsResult.ERROR && !emergencyLatched) {
+                            appendLog("! OpenAI TTS error")
+                        }
+                    }
+                } else {
+                    voicePreparing = false
+                    localTts.speak(trimmed, speakLang)
+                }
+            }
+            VoiceMode.ELEVENLABS -> {
+                if (elevenLabsApiKey.trim().isNotEmpty()) {
+                    voicePreparing = true
+                    scope.launch {
+                        val res = elevenLabsVoice.speak(trimmed, elevenLabsApiKey, elevenLabsVoiceId)
+                        if (!voiceSpeaking) voicePreparing = false
+                        if (res == TtsResult.ERROR && !emergencyLatched) {
+                            appendLog("! ElevenLabs TTS error")
+                        }
+                    }
+                } else {
+                    voicePreparing = false
+                    localTts.speak(trimmed, speakLang)
+                }
+            }
+            VoiceMode.LOCAL -> {
+                voicePreparing = false
+                localTts.speak(trimmed, speakLang)
+            }
         }
     }
 
@@ -1049,6 +1199,8 @@ class XiaoController(
         moodTimeoutRunnable = r
         mainHandler.postDelayed(r, 1800)
         volcVoice.stopSpeaking()
+        openAiVoice.stopSpeaking()
+        elevenLabsVoice.stopSpeaking()
         localTts.stop()
         appendLog("! $reason")
         if (ready) robotClient.stop() else status = t("已停止当前任务", "Task stopped")
@@ -1069,57 +1221,68 @@ class XiaoController(
         llmMood = null
         hasError = false
         emergencyLatched = true
-        replyText = t("收到，马上停下。", "Stopping right now.")
+        replyText = strings.stoppedReply
         moodTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
         val r = Runnable { if (!stopping) emergencyLatched = false }
         moodTimeoutRunnable = r
         mainHandler.postDelayed(r, 2200)
         if (listening) {
-            listening = false
-            voiceSpeaking = false
-            videoPreviewOn = false
-            visionService.attachPreview(lifecycleOwner, null, cameraFacing)
-            volcVoice.stopLiveSession()
-            localStt.stop()
+            stopActiveVoiceSession()
+            startStandbyWakeIfNeeded()
         } else {
             volcVoice.stopSpeaking()
+            openAiVoice.stopSpeaking()
+            elevenLabsVoice.stopSpeaking()
         }
         if (ready) robotClient.stop() else status = t("已取消当前任务", "Task cancelled")
-        if (voiceMode == VoiceMode.LOCAL) localTts.speak(t("已急停", "Stopped"), isEn)
+        if (voiceMode == VoiceMode.LOCAL) localTts.speak(strings.stopShort, appLanguage)
     }
 
     fun toggleVoice() {
         if (listening) {
-            listening = false
-            voiceSpeaking = false
-            voicePreparing = false
-            gentleError = false
-            videoPreviewOn = false
-            visionService.attachPreview(lifecycleOwner, null, cameraFacing)
-            volcVoice.stopLiveSession()
-            localStt.stop()
-            status = t("通话已结束", "Call ended")
+            stopActiveVoiceSession()
+            status = strings.callEnded
+            startStandbyWakeIfNeeded()
             return
         }
         askPermissions(listOf(Manifest.permission.RECORD_AUDIO)) { micOk ->
             if (!micOk) {
-                status = t("需要麦克风权限", "Microphone permission required")
+                status = strings.micPermReq
                 hasError = true
                 return@askPermissions
             }
-            if (voiceMode == VoiceMode.LOCAL) {
+            // Yield mic cleanly from standby wake-word engine before opening live call
+            stopStandbyWake()
+
+            if (voiceMode == VoiceMode.LOCAL || voiceMode == VoiceMode.ELEVENLABS) {
+                if (voiceMode == VoiceMode.ELEVENLABS && elevenLabsApiKey.trim().isEmpty()) {
+                    status = "Enter ElevenLabs API Key in Settings"
+                    consoleTab = 0
+                    showConsoleSheet = true
+                    startStandbyWakeIfNeeded()
+                    return@askPermissions
+                }
+                if (voiceMode == VoiceMode.ELEVENLABS) {
+                    elevenLabsVoice.configure(elevenLabsApiKey, elevenLabsVoiceId) { sp ->
+                        voiceSpeaking = sp
+                        if (sp) voicePreparing = false
+                        if (listening) status = if (sp) "" else strings.listeningStatus
+                    }
+                }
                 hasError = false
                 emergencyLatched = false
                 replyText = ""
                 planRows.clear()
                 cameraFacing = CameraFacing.FRONT
                 wakeAwakeUntilMs = if (wakeWordEnabled) 0L else Long.MAX_VALUE
-                val ok = localStt.start(isEn, object : LiveVoiceCallbacks {
+                val ok = localStt.start(appLanguage, object : LiveVoiceCallbacks {
                     override fun onPartialText(text: String) {
+                        if (voiceMode == VoiceMode.ELEVENLABS && elevenLabsVoice.isInEchoGuard()) return
                         val activeNow = robotClient.isBusy() || planning || voiceSpeaking
                         if (isLocalStopPhrase(text) && activeNow) stopRobotOnly("STT stop: $text")
                     }
                     override fun onUtteranceReady(text: String) {
+                        if (voiceMode == VoiceMode.ELEVENLABS && elevenLabsVoice.isInEchoGuard()) return
                         appendLog("SysSTT: $text")
                         if (isLocalStopPhrase(text)) {
                             voicePreparing = false
@@ -1138,24 +1301,82 @@ class XiaoController(
                         status = message
                         hasError = true
                         listening = false
+                        startStandbyWakeIfNeeded()
                     }
                 })
                 if (ok) {
                     listening = true
-                    status = t("我在听（系统语音）", "Listening (System Voice)")
+                    status = if (voiceMode == VoiceMode.ELEVENLABS) "ElevenLabs · ${strings.listeningStatus}" else strings.listeningStatus
                     askPermissions(listOf(Manifest.permission.CAMERA)) { camOk ->
                         if (camOk && listening) videoPreviewOn = true
                     }
                 } else {
-                    status = t("本机无系统语音识别服务，请打字或切换豆包 2.0", "No system speech recognizer on this device — type commands or enable Seed 2.0")
+                    status = t("本机无系统语音识别服务，请打字或切换云端语音", "No system speech recognizer on this device — type or pick a cloud voice")
                     hasError = true
+                    startStandbyWakeIfNeeded()
                 }
                 return@askPermissions
             }
+
+            if (voiceMode == VoiceMode.OPENAI) {
+                val key = resolvedOpenAiVoiceKey()
+                if (key.isEmpty()) {
+                    status = "Enter OpenAI API Key in Settings"
+                    consoleTab = 0
+                    showConsoleSheet = true
+                    startStandbyWakeIfNeeded()
+                    return@askPermissions
+                }
+                hasError = false
+                emergencyLatched = false
+                replyText = ""
+                planRows.clear()
+                listening = true
+                voiceSpeaking = false
+                cameraFacing = CameraFacing.FRONT
+                wakeAwakeUntilMs = if (wakeWordEnabled) 0L else Long.MAX_VALUE
+                status = strings.connectingVoice
+                askPermissions(listOf(Manifest.permission.CAMERA)) { camOk ->
+                    if (camOk && listening) videoPreviewOn = true
+                }
+                val ok = openAiVoice.startLiveSession(key, openaiTtsVoice, openaiSttModel, appLanguage, object : LiveVoiceCallbacks {
+                    override fun onPartialText(text: String) {}
+                    override fun onUtteranceReady(text: String) {
+                        appendLog("Whisper: $text")
+                        if (isLocalStopPhrase(text)) {
+                            voicePreparing = false
+                            stopRobotOnly("Whisper stop: $text")
+                            return
+                        }
+                        voicePreparing = true
+                        gentleError = false
+                        planCommand(executeAfterPlan = true, inputOverride = text)
+                    }
+                    override fun onBargeIn() {}
+                    override fun onSpeakingChange(speaking: Boolean) {
+                        voiceSpeaking = speaking
+                        if (speaking) voicePreparing = false
+                        if (listening) status = if (speaking) "" else strings.listeningStatus
+                    }
+                    override fun onStatus(text: String) { status = text }
+                    override fun onError(message: String) {
+                        appendLog("OpenAIVoice err: $message")
+                        status = message
+                        hasError = true
+                    }
+                })
+                if (!ok) {
+                    listening = false
+                    startStandbyWakeIfNeeded()
+                }
+                return@askPermissions
+            }
+
             if (llmApiKey.trim().isEmpty()) {
                 status = t("请先在设置中填写 API Key（或切到系统语音）", "Enter an API Key in Settings (or switch to System TTS)")
                 consoleTab = 0
                 showConsoleSheet = true
+                startStandbyWakeIfNeeded()
                 return@askPermissions
             }
             hasError = false
@@ -1166,7 +1387,7 @@ class XiaoController(
             voiceSpeaking = false
             cameraFacing = CameraFacing.FRONT
             wakeAwakeUntilMs = if (wakeWordEnabled) 0L else Long.MAX_VALUE
-            status = t("正在连接实时语音…", "Connecting voice…")
+            status = strings.connectingVoice
 
             askPermissions(listOf(Manifest.permission.CAMERA)) { camOk ->
                 if (camOk && listening) videoPreviewOn = true
@@ -1403,11 +1624,11 @@ class XiaoController(
             return
         }
 
-        // Priority 0.2: Instant bilingual self-introduction ("你是谁" / "Who are you?")
+        // Priority 0.2: Instant 6-language self-introduction ("你是谁" / "Who are you?")
         if (isIdentityQuestion(text)) {
             planEpoch++
             val myEpoch = planEpoch
-            val intro = identityReply(replyInEn)
+            val intro = identityReply(if (appLanguage == AppLanguage.ZH && replyInEn) AppLanguage.EN else appLanguage)
             replyText = intro
             status = t("自我介绍", "Introduction")
             flashMood(false, "excited", 4200L)
@@ -1430,7 +1651,7 @@ class XiaoController(
             remoteEpoch++
             activeRemoteTag = null
             val myEpoch = planEpoch
-            val line = deliverScrewdriverReply(replyInEn)
+            val line = deliverScrewdriverReply(if (appLanguage == AppLanguage.ZH && replyInEn) AppLanguage.EN else appLanguage)
             val steps = buildList {
                 if (caps.hasDistanceMove || !ready) add(RobotSkillStep.MoveForward(300))
                 if (caps.hasArmPose || !ready) add(RobotSkillStep.ArmPose(leftDeg = 95, rightDeg = 95, durationMs = 650))
@@ -1611,7 +1832,7 @@ class XiaoController(
                     imageFacing = imgFacing,
                     imageCaptureFailed = capFailed
                 )
-                val cfg = currentLlmConfig().copy(language = if (replyInEn) AppLanguage.EN else AppLanguage.ZH)
+                val cfg = currentLlmConfig().copy(language = if (appLanguage == AppLanguage.ZH && replyInEn) AppLanguage.EN else appLanguage)
                 planWithOpenAiGateway(cfg, text, effectiveCaps, chatHistory, enriched, imgs)
             } else {
                 parseLocalCommand(text, effectiveCaps, replyInEn)
@@ -1717,7 +1938,7 @@ class XiaoController(
             lastBodyOutcome = "failed ($techReason)"
             appendLog("! exec failed: $techReason")
             appendChatTurn(text, "sorry", friendly, emptyList())
-            volcVoice.stopSpeaking(); localTts.stop()
+            volcVoice.stopSpeaking(); openAiVoice.stopSpeaking(); elevenLabsVoice.stopSpeaking(); localTts.stop()
             speakReply(friendly, replyInEn)
             mainHandler.postDelayed({ gentleError = false }, 3400)
         }
@@ -1729,7 +1950,35 @@ class XiaoController(
 fun XiaoApp(controller: XiaoController) {
     val haptics = LocalHapticFeedback.current
     val isEn = controller.isEn
+    val s = controller.strings
+
+    when (controller.deskMode) {
+        DeskMode.CLOCK -> {
+            DeskClockScreen(
+                lang = controller.appLanguage,
+                strings = s,
+                connected = controller.ready,
+                batteryMv = controller.batteryMv,
+                onExit = { controller.deskMode = DeskMode.COMPANION }
+            )
+            return
+        }
+        DeskMode.POMODORO -> {
+            DeskPomodoroScreen(
+                strings = s,
+                onPhaseComplete = { wasFocus ->
+                    controller.speakReplyPublic(if (wasFocus) s.pomoFocusDone else s.pomoBreakDone)
+                },
+                onExit = { controller.deskMode = DeskMode.COMPANION }
+            )
+            return
+        }
+        DeskMode.COMPANION -> Unit
+    }
+
     val mood = controller.currentMood()
+    val hourNow = remember { LocalTime.now().hour }
+    val ambientTint = ambientTintForHour(hourNow)
     val primaryGlow by animateColorAsState(eyeColorFor(mood), tween(700), label = "glow1")
     val secondaryGlow by animateColorAsState(secondaryAuraFor(mood), tween(700), label = "glow2")
 
@@ -1744,6 +1993,7 @@ fun XiaoApp(controller: XiaoController) {
 
     Box(modifier = Modifier.fillMaxSize().background(XiaoColors.BgDeep)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRect(ambientTint)
             drawRect(
                 brush = Brush.verticalGradient(
                     0f to primaryGlow.copy(alpha = if (mood == RobotMood.OFFLINE) 0.06f else 0.13f),
@@ -1779,7 +2029,7 @@ fun XiaoApp(controller: XiaoController) {
                         Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(XiaoColors.EyeAmber))
                         Text(
                             text = if (controller.ready && controller.batteryMv > 0) "Robot Lab · ${"%.1f".format(controller.batteryMv / 1000.0)}V"
-                            else if (controller.ready) "Robot Lab · ${if (isEn) "Live" else "已连接"}" else "XIAO Robot Lab",
+                            else if (controller.ready) "Robot Lab · ${s.liveTag}" else "XIAO Robot Lab",
                             color = XiaoColors.TextPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -1809,8 +2059,8 @@ fun XiaoApp(controller: XiaoController) {
                                     .background(if (controller.plannerMode == PlannerMode.LLM) XiaoColors.AccentCloud else XiaoColors.AccentLive)
                             )
                             Text(
-                                text = if (controller.plannerMode == PlannerMode.LLM) controller.llmModel.ifEmpty { if (isEn) "Cloud LLM" else "云端模型" }
-                                else if (isEn) "Offline local" else "离线本地",
+                                text = if (controller.plannerMode == PlannerMode.LLM) controller.llmModel.ifEmpty { s.cloudLlm }
+                                else s.offlineLocal,
                                 color = XiaoColors.TextSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
@@ -1849,9 +2099,9 @@ fun XiaoApp(controller: XiaoController) {
                             )
                             Text(
                                 text = when {
-                                    controller.ready -> if (isEn) "Online" else "已连接"
-                                    controller.connecting -> if (isEn) "Linking" else "连接中"
-                                    else -> if (isEn) "Connect" else "连接"
+                                    controller.ready -> s.online
+                                    controller.connecting -> s.linking
+                                    else -> s.connect
                                 },
                                 color = XiaoColors.TextPrimary,
                                 fontSize = 12.sp,
@@ -1887,6 +2137,7 @@ fun XiaoApp(controller: XiaoController) {
                         externalGazeX = controller.faceGazeX,
                         externalGazeY = controller.faceGazeY,
                         isEn = isEn,
+                        appLanguage = controller.appLanguage,
                         onPet = { controller.onFacePetted() }
                     )
 
@@ -2030,13 +2281,42 @@ fun XiaoApp(controller: XiaoController) {
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // Desk-Pet Mode quick chips: OLED Clock & Pomodoro Focus Timer
+                    Row(
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.CardSurface)
+                            .border(1.dp, XiaoColors.GlassRimSoft, RoundedCornerShape(50))
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                controller.deskMode = DeskMode.CLOCK
+                            }
+                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Rounded.Schedule, contentDescription = null, tint = XiaoColors.EyeSleep, modifier = Modifier.size(14.dp))
+                        Text(s.deskClock, color = XiaoColors.TextPrimary.copy(alpha = 0.90f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    }
+                    Row(
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.CardSurface)
+                            .border(1.dp, XiaoColors.GlassRimSoft, RoundedCornerShape(50))
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                controller.deskMode = DeskMode.POMODORO
+                            }
+                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Rounded.Timer, contentDescription = null, tint = XiaoColors.AccentLive, modifier = Modifier.size(14.dp))
+                        Text(s.deskPomodoro, color = XiaoColors.TextPrimary.copy(alpha = 0.90f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    }
                     QUICK_PROMPTS.forEach { chip ->
                         Row(
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.CardSurface)
                                 .border(1.dp, XiaoColors.GlassRimSoft, RoundedCornerShape(50))
                                 .clickable {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    val cmd = if (isEn) chip.cmdEn else chip.cmdZh
+                                    val cmd = if (controller.appLanguage == AppLanguage.ZH) chip.cmdZh else chip.cmdEn
                                     controller.commandText = cmd
                                     controller.planCommand(executeAfterPlan = controller.ready || isIdentityQuestion(cmd))
                                 }
@@ -2045,7 +2325,7 @@ fun XiaoApp(controller: XiaoController) {
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(chip.icon, contentDescription = null, tint = chip.tint, modifier = Modifier.size(14.dp))
-                            Text(if (isEn) chip.labelEn else chip.labelZh, color = XiaoColors.TextPrimary.copy(alpha = 0.90f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Text(quickPromptLabel(chip, s), color = XiaoColors.TextPrimary.copy(alpha = 0.90f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -2065,7 +2345,7 @@ fun XiaoApp(controller: XiaoController) {
                             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                                 if (controller.commandText.isEmpty()) {
                                     Text(
-                                        if (isEn) "Ask or command Spark…" else "叫一声 Spark，或发指令…",
+                                        s.inputPlaceholder,
                                         color = XiaoColors.TextMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -2123,7 +2403,7 @@ fun XiaoApp(controller: XiaoController) {
                     ) {
                         Icon(Icons.Rounded.Stop, contentDescription = "STOP", tint = if (stopUrgent) Color.White else XiaoColors.AccentDangerSoft, modifier = Modifier.size(18.dp))
                         Text(
-                            text = if (stopUrgent) (if (isEn) "STOP · HALT NOW" else "急停 · 立即停车") else (if (isEn) "EMERGENCY STOP" else "急停 STOP"),
+                            text = if (stopUrgent) s.stopNow else s.emergencyStop,
                             color = if (stopUrgent) Color.White else XiaoColors.AccentDangerSoft,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -2160,6 +2440,7 @@ private fun controllerLifecycleOwner(ctx: Context?): LifecycleOwner =
 @Composable
 private fun DeviceSheetContent(controller: XiaoController) {
     val isEn = controller.isEn
+    val s = controller.strings
     val fx = rememberInfiniteTransition(label = "radar")
     val ring by fx.animateFloat(0.25f, 1.0f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "r")
 
@@ -2185,7 +2466,7 @@ private fun DeviceSheetContent(controller: XiaoController) {
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (isEn) "Connect Robot" else "连接小车", color = XiaoColors.TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(s.connectRobotTitle, color = XiaoColors.TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(
                     if (controller.ready) {
                         if (controller.caps.hasDistanceMove && controller.caps.hasTurnDeg) {
@@ -2197,7 +2478,7 @@ private fun DeviceSheetContent(controller: XiaoController) {
             }
             if (controller.ready || controller.connecting) {
                 Text(
-                    if (isEn) "Disconnect" else "断开",
+                    s.disconnect,
                     color = XiaoColors.AccentDangerSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.AccentDangerGlass)
                         .clickable { controller.disconnectRobot() }.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -2216,7 +2497,7 @@ private fun DeviceSheetContent(controller: XiaoController) {
                 Text(controller.status, color = XiaoColors.AccentDangerSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 if (controller.btDisabled) {
                     Text(
-                        if (isEn) "Enable" else "去开启", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        s.enableBt, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.AccentDanger)
                             .clickable { controller.openBluetoothSettings() }.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
@@ -2232,8 +2513,7 @@ private fun DeviceSheetContent(controller: XiaoController) {
             modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
             Text(
-                if (controller.scanning) (if (isEn) "Scanning…" else "正在扫描附近设备…")
-                else (if (isEn) "Scan Nearby Robots" else "扫描附近小车"),
+                if (controller.scanning) s.scanning else s.scanNearby,
                 fontSize = 15.sp, fontWeight = FontWeight.SemiBold
             )
         }
@@ -2245,8 +2525,8 @@ private fun DeviceSheetContent(controller: XiaoController) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(if (controller.scanning) (if (isEn) "Listening for BLE ads…" else "正在监听 BLE 广播…") else (if (isEn) "No robots found yet" else "暂未发现设备"), color = XiaoColors.TextSecondary, fontSize = 14.sp)
-                Text(if (isEn) "Ensure robot is powered on and free" else "确认小车已通电且未被其他手机占用", color = XiaoColors.TextMuted, fontSize = 11.sp)
+                Text(if (controller.scanning) s.listeningBle else s.noRobotsYet, color = XiaoColors.TextSecondary, fontSize = 14.sp)
+                Text(s.ensurePoweredOn, color = XiaoColors.TextMuted, fontSize = 11.sp)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2263,7 +2543,7 @@ private fun DeviceSheetContent(controller: XiaoController) {
                             Text(dev.name, color = XiaoColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                             Text(dev.address, color = XiaoColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                         }
-                        Text(if (isEn) "Connect" else "连接", color = Color(0xFF041A12), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.AccentLive).padding(horizontal = 14.dp, vertical = 6.dp))
+                        Text(s.connect, color = Color(0xFF041A12), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(50)).background(XiaoColors.AccentLive).padding(horizontal = 14.dp, vertical = 6.dp))
                     }
                 }
             }
@@ -2274,6 +2554,7 @@ private fun DeviceSheetContent(controller: XiaoController) {
 @Composable
 private fun ConsoleSheetContent(controller: XiaoController) {
     val isEn = controller.isEn
+    val s = controller.strings
     Column(
         modifier = Modifier.fillMaxWidth().fillMaxHeight(0.86f).padding(horizontal = 18.dp).padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -2283,7 +2564,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                 .border(1.dp, XiaoColors.GlassRimSoft, RoundedCornerShape(50)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            listOf(if (isEn) "AI & Settings" else "对话与模型", if (isEn) "Remote & Actions" else "动作与遥控").forEachIndexed { idx, label ->
+            listOf(s.tabAiSettings, s.tabRemoteActions).forEachIndexed { idx, label ->
                 val selected = controller.consoleTab == idx
                 Box(
                     modifier = Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(50))
@@ -2298,76 +2579,117 @@ private fun ConsoleSheetContent(controller: XiaoController) {
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (controller.consoleTab == 0) {
-                // System Language Card
-                SettingsCard(if (isEn) "Language" else "系统语言", Icons.Rounded.Language, XiaoColors.EyeCyan) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ChoicePill("中文", controller.appLanguage == AppLanguage.ZH, XiaoColors.EyeCyan, Color(0x2256F6EC), Color(0x5A56F6EC), Modifier.weight(1f)) {
-                            controller.selectLanguage(AppLanguage.ZH)
-                        }
-                        ChoicePill("English", controller.appLanguage == AppLanguage.EN, XiaoColors.EyeCyan, Color(0x2256F6EC), Color(0x5A56F6EC), Modifier.weight(1f)) {
-                            controller.selectLanguage(AppLanguage.EN)
+                // 6-Language Selector Card
+                SettingsCard(s.secLanguage, Icons.Rounded.Language, XiaoColors.EyeCyan) {
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppLanguage.entries.forEach { lang ->
+                            ChoicePill(lang.displayName, controller.appLanguage == lang, XiaoColors.EyeCyan, Color(0x2256F6EC), Color(0x5A56F6EC), Modifier.padding(horizontal = 0.dp)) {
+                                controller.selectLanguage(lang)
+                            }
                         }
                     }
                 }
 
-                SettingsCard(if (isEn) "Dialogue Engine" else "对话引擎", Icons.Rounded.Psychology, XiaoColors.AccentCloud) {
+                SettingsCard(s.secDialogueEngine, Icons.Rounded.Psychology, XiaoColors.AccentCloud) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ChoicePill(if (isEn) "Offline Rules" else "离线规则", controller.plannerMode == PlannerMode.LOCAL, XiaoColors.AccentLive, XiaoColors.AccentLiveGlass, XiaoColors.AccentLiveRim, Modifier.weight(1f)) {
+                        ChoicePill(s.offlineRules, controller.plannerMode == PlannerMode.LOCAL, XiaoColors.AccentLive, XiaoColors.AccentLiveGlass, XiaoColors.AccentLiveRim, Modifier.weight(1f)) {
                             controller.selectMode(PlannerMode.LOCAL)
                         }
-                        ChoicePill(if (isEn) "Cloud LLM" else "云端大模型", controller.plannerMode == PlannerMode.LLM, XiaoColors.AccentCloud, XiaoColors.AccentCloudGlass, XiaoColors.AccentCloudRim, Modifier.weight(1f)) {
+                        ChoicePill(s.cloudLlmOpt, controller.plannerMode == PlannerMode.LLM, XiaoColors.AccentCloud, XiaoColors.AccentCloudGlass, XiaoColors.AccentCloudRim, Modifier.weight(1f)) {
                             controller.selectMode(PlannerMode.LLM)
                         }
                     }
                     Text(
-                        if (controller.plannerMode == PlannerMode.LLM) (if (isEn) "Open chat, vision (front/rear), and multi-step planning" else "支持自由聊天、看图理解（前/后摄）和多步动作编排")
-                        else (if (isEn) "Works offline: wave, dance, spin, move, who are you" else "无需联网，支持自我介绍 / 挥手 / 跳舞 / 转圈 / 握手"),
+                        if (controller.plannerMode == PlannerMode.LLM) s.cloudDesc else s.offlineDesc,
                         color = XiaoColors.TextMuted, fontSize = 11.sp
                     )
                 }
 
-                SettingsCard(if (isEn) "Voice & Robot Speaker" else "语音播报与音色（媒体外放）", Icons.Rounded.GraphicEq, XiaoColors.EyeMint) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ChoicePill(if (isEn) "Seed 2.0" else "豆包 2.0", controller.voiceMode == VoiceMode.VOLC, XiaoColors.AccentCloud, XiaoColors.AccentCloudGlass, XiaoColors.AccentCloudRim, Modifier.weight(1f)) {
-                            controller.selectVoiceMode(VoiceMode.VOLC)
-                        }
-                        ChoicePill(if (isEn) "System TTS" else "离线语音", controller.voiceMode == VoiceMode.LOCAL, XiaoColors.AccentLive, XiaoColors.AccentLiveGlass, XiaoColors.AccentLiveRim, Modifier.weight(1f)) {
-                            controller.selectVoiceMode(VoiceMode.LOCAL)
+                SettingsCard(s.secVoice, Icons.Rounded.GraphicEq, XiaoColors.EyeMint) {
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            Triple(s.voiceSeed, VoiceMode.VOLC, XiaoColors.AccentCloud),
+                            Triple(s.voiceOpenAi, VoiceMode.OPENAI, XiaoColors.EyeCyan),
+                            Triple(s.voiceElevenLabs, VoiceMode.ELEVENLABS, XiaoColors.AccentViolet),
+                            Triple(s.voiceSystem, VoiceMode.LOCAL, XiaoColors.AccentLive)
+                        ).forEach { (label, mode, accent) ->
+                            val selected = controller.voiceMode == mode
+                            Text(
+                                text = label,
+                                color = if (selected) XiaoColors.TextOnLight else XiaoColors.TextSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                modifier = Modifier.clip(RoundedCornerShape(50))
+                                    .background(if (selected) accent else XiaoColors.GlassDark)
+                                    .border(1.dp, if (selected) accent else XiaoColors.GlassRimSoft, RoundedCornerShape(50))
+                                    .clickable { controller.selectVoiceMode(mode) }
+                                    .padding(horizontal = 13.dp, vertical = 8.dp)
+                            )
                         }
                     }
-                    if (controller.voiceMode == VoiceMode.VOLC) {
-                        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            VOICE_PRESETS.forEach { preset ->
-                                val selected = controller.ttsSpeaker.trim() == preset.id
-                                Text(
-                                    text = if (isEn) preset.labelEn else preset.labelZh,
-                                    color = if (selected) XiaoColors.TextOnLight else XiaoColors.TextSecondary,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                    modifier = Modifier.clip(RoundedCornerShape(50))
-                                        .background(if (selected) XiaoColors.EyeMint else XiaoColors.GlassDark)
-                                        .border(1.dp, if (selected) XiaoColors.EyeMint else XiaoColors.GlassRimSoft, RoundedCornerShape(50))
-                                        .clickable { controller.selectVoicePreset(preset.id) }
-                                        .padding(horizontal = 12.dp, vertical = 7.dp)
-                                )
+                    when (controller.voiceMode) {
+                        VoiceMode.VOLC -> {
+                            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                VOICE_PRESETS.forEach { preset ->
+                                    val selected = controller.ttsSpeaker.trim() == preset.id
+                                    Text(
+                                        text = if (isEn) preset.labelEn else preset.labelZh,
+                                        color = if (selected) XiaoColors.TextOnLight else XiaoColors.TextSecondary,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        modifier = Modifier.clip(RoundedCornerShape(50))
+                                            .background(if (selected) XiaoColors.EyeMint else XiaoColors.GlassDark)
+                                            .border(1.dp, if (selected) XiaoColors.EyeMint else XiaoColors.GlassRimSoft, RoundedCornerShape(50))
+                                            .clickable { controller.selectVoicePreset(preset.id) }
+                                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                                    )
+                                }
                             }
+                            DarkInputField("SPEAKER ID", controller.ttsSpeaker, "zh_male_ruyayichen_uranus_bigtts") { controller.ttsSpeaker = it }
                         }
-                        DarkInputField("SPEAKER ID", controller.ttsSpeaker, "zh_male_ruyayichen_uranus_bigtts") { controller.ttsSpeaker = it }
+                        VoiceMode.OPENAI -> {
+                            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OPENAI_TTS_VOICES.forEach { voice ->
+                                    val selected = controller.openaiTtsVoice == voice
+                                    Text(
+                                        text = voice,
+                                        color = if (selected) XiaoColors.TextOnLight else XiaoColors.TextSecondary,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        modifier = Modifier.clip(RoundedCornerShape(50))
+                                            .background(if (selected) XiaoColors.EyeCyan else XiaoColors.GlassDark)
+                                            .border(1.dp, if (selected) XiaoColors.EyeCyan else XiaoColors.GlassRimSoft, RoundedCornerShape(50))
+                                            .clickable { controller.openaiTtsVoice = voice; controller.persistConfig(silent = true) }
+                                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                                    )
+                                }
+                            }
+                            DarkInputField("OPENAI VOICE KEY", controller.openaiVoiceApiKey, s.openaiKeyHint, password = true) { controller.openaiVoiceApiKey = it }
+                            DarkInputField("WHISPER STT MODEL", controller.openaiSttModel, "whisper-1") { controller.openaiSttModel = it }
+                        }
+                        VoiceMode.ELEVENLABS -> {
+                            DarkInputField("ELEVENLABS API KEY", controller.elevenLabsApiKey, "xi-...", password = true) { controller.elevenLabsApiKey = it }
+                            DarkInputField("VOICE ID", controller.elevenLabsVoiceId, "21m00Tcm4TlvDq8ikWAM") { controller.elevenLabsVoiceId = it }
+                            Text(s.elevenLabsKeyHint, color = XiaoColors.TextMuted, fontSize = 11.sp)
+                        }
+                        VoiceMode.LOCAL -> Unit
                     }
-                    Text(if (isEn) "Seed 2.0: Volc /api/v3/plan/ · System TTS: built-in global voice" else "豆包 2.0 锁定 /api/v3/plan/ · 离线语音调用系统引擎", color = XiaoColors.TextMuted, fontSize = 11.sp)
+                    Text(s.voiceHint, color = XiaoColors.TextMuted, fontSize = 11.sp)
                 }
 
-                SettingsCard(if (isEn) "Perception & Companion" else "感知与主动陪伴", Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber) {
-                    IconSwitchRow(Icons.Rounded.Visibility, XiaoColors.AccentLive, if (isEn) "Eye Tracking" else "眼神追随", if (isEn) "Offline face tracking follows your face" else "系统离线人脸检测，自动盯住你的脸", controller.eyeTrackingEnabled, XiaoColors.AccentLive) { controller.setEyeTracking(it) }
+                SettingsCard(s.secPerception, Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber) {
+                    IconSwitchRow(Icons.Rounded.Visibility, XiaoColors.AccentLive, s.eyeTracking, s.eyeTrackingDesc, controller.eyeTrackingEnabled, XiaoColors.AccentLive) { controller.setEyeTracking(it) }
                     HorizontalDivider(color = XiaoColors.GlassRimSoft)
-                    IconSwitchRow(Icons.Rounded.MyLocation, XiaoColors.AccentCloud, if (isEn) "Auto Face Follow" else "自动转头追人", if (isEn) "Rotates in place to face you safely" else "偏出中心原地转向（桌面安全 · 急停优先）", controller.autoFollowEnabled, XiaoColors.AccentCloud) { controller.setAutoFollow(it) }
+                    IconSwitchRow(Icons.Rounded.MyLocation, XiaoColors.AccentCloud, s.autoFollow, s.autoFollowDesc, controller.autoFollowEnabled, XiaoColors.AccentCloud) { controller.setAutoFollow(it) }
                     HorizontalDivider(color = XiaoColors.GlassRimSoft)
-                    IconSwitchRow(Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber, if (isEn) "Proactive Companion" else "主动互动", if (isEn) "Greets on return, scene remarks & idle moves" else "重逢挥手 · 画面变化搭话 · 闲置微动作", controller.proactiveEnabled, XiaoColors.EyeAmber) { controller.proactiveEnabled = it; controller.resetProactive() }
+                    IconSwitchRow(Icons.Rounded.AutoAwesome, XiaoColors.EyeAmber, s.proactive, s.proactiveDesc, controller.proactiveEnabled, XiaoColors.EyeAmber) { controller.proactiveEnabled = it; controller.resetProactive() }
                     HorizontalDivider(color = XiaoColors.GlassRimSoft)
-                    IconSwitchRow(Icons.Rounded.SmartToy, XiaoColors.EyeCyan, if (isEn) "Wake Word (Spark)" else "唤醒词（Spark / 火种）", if (isEn) "Stay quiet until 'Spark' (18s active window)" else "通话中喊「Spark / 火种」唤醒，18 秒内免重复", controller.wakeWordEnabled, XiaoColors.EyeCyan) { controller.wakeWordEnabled = it; controller.persistConfig(silent = true) }
+                    IconSwitchRow(Icons.Rounded.SmartToy, XiaoColors.EyeCyan, s.wakeInCall, s.wakeInCallDesc, controller.wakeWordEnabled, XiaoColors.EyeCyan) { controller.wakeWordEnabled = it; controller.persistConfig(silent = true) }
+                    HorizontalDivider(color = XiaoColors.GlassRimSoft)
+                    IconSwitchRow(Icons.Rounded.GraphicEq, XiaoColors.AccentLive, s.wakeStandby, "${s.wakeStandbyPrefix}${controller.wakeBackendLabel}", controller.standbyWakeEnabled, XiaoColors.AccentLive) { controller.setStandbyWake(it) }
                 }
 
-                SettingsCard(if (isEn) "Cloud LLM API (local only)" else "云端大模型接口（仅存本机）", Icons.Rounded.Key, XiaoColors.AccentViolet) {
+                SettingsCard(s.secCloudApi, Icons.Rounded.Key, XiaoColors.AccentViolet) {
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         LLM_PROVIDER_PRESETS.forEach { preset ->
                             val selected = controller.llmBaseUrl.trim().trimEnd('/') == preset.baseUrl.trimEnd('/')
@@ -2393,7 +2715,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                 }
             } else {
                 // Smooth fluid D-Pad (NEVER greys out while busy — preempts cleanly!)
-                SettingsCard(if (isEn) "Directional Remote" else "快速方向遥控（连点无缝切换）", Icons.Rounded.MyLocation, XiaoColors.AccentLive) {
+                SettingsCard(s.secRemote, Icons.Rounded.MyLocation, XiaoColors.AccentLive) {
                     val canMove = controller.canUseDpad()
                     val activeTag = controller.activeRemoteTag
                     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2423,45 +2745,45 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                 }
 
                 // Preset actions NEVER grey out while robot is busy either — highlights only the active one!
-                SettingsCard(if (isEn) "Preset Actions" else "全部预设动作", Icons.Rounded.MusicNote, XiaoColors.EyePink) {
+                SettingsCard(s.secPresets, Icons.Rounded.MusicNote, XiaoColors.EyePink) {
                     val conn = controller.ready
                     val act = controller.activeRemoteTag
                     ActionRow(
                         listOf(
-                            Triple(if (isEn) "Wave" else "挥手", "wave") { controller.runDirectStep(RobotSkillStep.Preset("wave"), "wave") },
-                            Triple(if (isEn) "Handshake" else "握手", "handshake") { controller.runDirectStep(RobotSkillStep.Preset("handshake"), "handshake") },
-                            Triple(if (isEn) "Greet" else "打招呼", "greeting") { controller.runDirectStep(RobotSkillStep.Preset("greeting"), "greeting") }
+                            Triple(s.actWave, "wave") { controller.runDirectStep(RobotSkillStep.Preset("wave"), "wave") },
+                            Triple(s.actHandshake, "handshake") { controller.runDirectStep(RobotSkillStep.Preset("handshake"), "handshake") },
+                            Triple(s.actGreet, "greeting") { controller.runDirectStep(RobotSkillStep.Preset("greeting"), "greeting") }
                         ),
                         enabled = conn, activeTag = act
                     )
                     ActionRow(
                         listOf(
-                            Triple(if (isEn) "Dance" else "跳舞", "dance") { controller.runDirectStep(RobotSkillStep.Preset("dance"), "dance") },
-                            Triple(if (isEn) "Spin" else "转圈", "spin") { controller.runDirectStep(RobotSkillStep.Preset("spin"), "spin") },
-                            Triple(if (isEn) "Open Arms" else "张臂", "open_arms") { controller.runDirectStep(RobotSkillStep.Preset("open_arms"), "open_arms") }
+                            Triple(s.actDance, "dance") { controller.runDirectStep(RobotSkillStep.Preset("dance"), "dance") },
+                            Triple(s.actSpin, "spin") { controller.runDirectStep(RobotSkillStep.Preset("spin"), "spin") },
+                            Triple(s.actOpenArms, "open_arms") { controller.runDirectStep(RobotSkillStep.Preset("open_arms"), "open_arms") }
                         ),
                         enabled = conn, activeTag = act
                     )
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SmallActionButton(if (isEn) "Home" else "复位", conn, act == "home", Modifier.weight(1f)) {
+                        SmallActionButton(s.actHome, conn, act == "home", Modifier.weight(1f)) {
                             controller.runDirectStep(RobotSkillStep.Preset("home"), "home")
                         }
-                        SmallActionButton(if (isEn) "Fwd 300" else "前进 300", controller.canUseDpad(), act == "f300", Modifier.weight(1f)) {
+                        SmallActionButton(s.actFwd300, controller.canUseDpad(), act == "f300", Modifier.weight(1f)) {
                             controller.showConsoleSheet = false
                             controller.runDirectStep(RobotSkillStep.MoveForward(300), "f300")
                         }
-                        SmallActionButton(if (isEn) "Back 200" else "后退 200", controller.canUseDpad(), act == "b200", Modifier.weight(1f)) {
+                        SmallActionButton(s.actBack200, controller.canUseDpad(), act == "b200", Modifier.weight(1f)) {
                             controller.showConsoleSheet = false
                             controller.runDirectStep(RobotSkillStep.MoveBackward(200), "b200")
                         }
                     }
                     HorizontalDivider(color = XiaoColors.GlassRimSoft)
                     SwitchRow(
-                        title = if (isEn) "Wheels lifted" else "已架空，双轮悬空",
-                        subtitle = if (isEn) "Confirm safe before 2s spin test" else "确认安全后可做 2 秒试转",
+                        title = s.wheelsLifted,
+                        subtitle = s.wheelsLiftedDesc,
                         checked = controller.lifted, accent = XiaoColors.EyeAmber, enabled = !controller.busy
                     ) { controller.lifted = it }
-                    SmallActionButton(if (isEn) "Wheel Test (max 2s)" else "双轮试转（最多 2 秒）", controller.lifted && controller.ready, false, Modifier.fillMaxWidth()) {
+                    SmallActionButton(s.wheelTest, controller.lifted && controller.ready, false, Modifier.fillMaxWidth()) {
                         controller.runDriveTest()
                     }
                 }
@@ -2472,12 +2794,12 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (isEn) "BLE & Runtime Logs (${controller.trace.size})" else "运行与 BLE 日志（${controller.trace.size} 条）", color = XiaoColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                        Text("${s.logsTitle} (${controller.trace.size})", color = XiaoColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                         if (controller.trace.isNotEmpty()) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Clear", tint = XiaoColors.TextMuted, modifier = Modifier.size(18.dp).clickable { controller.clearLogs() })
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = s.clear, tint = XiaoColors.TextMuted, modifier = Modifier.size(18.dp).clickable { controller.clearLogs() })
                         }
                     }
-                    if (controller.trace.isEmpty()) Text(if (isEn) "No logs yet" else "暂无通信记录", color = XiaoColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                    if (controller.trace.isEmpty()) Text(s.logsEmpty, color = XiaoColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                     else controller.trace.forEach { line ->
                         Text(line, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = when { line.startsWith("<") -> XiaoColors.AccentLive; line.startsWith("!") || line.contains("err") -> XiaoColors.AccentDangerSoft; else -> XiaoColors.TextSecondary })
                     }
@@ -2493,7 +2815,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                 colors = ButtonDefaults.buttonColors(containerColor = XiaoColors.TextPrimary, contentColor = XiaoColors.TextOnLight),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                Text(if (isEn) "Save Settings" else "保存接口配置", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(s.saveSettings, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -2522,7 +2844,8 @@ private fun ChoicePill(label: String, selected: Boolean, accent: Color, bg: Colo
         modifier = modifier.height(42.dp).clip(RoundedCornerShape(12.dp))
             .background(if (selected) bg else XiaoColors.GlassDark)
             .border(1.dp, if (selected) rim else XiaoColors.GlassRimSoft, RoundedCornerShape(12.dp))
-            .clickable { onClick() },
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {

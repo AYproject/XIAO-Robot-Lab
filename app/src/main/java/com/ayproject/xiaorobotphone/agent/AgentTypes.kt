@@ -5,8 +5,37 @@ import com.ayproject.xiaorobotphone.robot.RobotSkillStep
 import com.ayproject.xiaorobotphone.robot.RobotTelemetry
 
 enum class PlannerMode(val wire: String) { LOCAL("local"), LLM("llm") }
-enum class VoiceMode(val wire: String) { VOLC("volc"), LOCAL("local") }
-enum class AppLanguage(val wire: String) { ZH("zh"), EN("en") }
+
+enum class VoiceMode(val wire: String) {
+    VOLC("volc"),
+    OPENAI("openai"),
+    ELEVENLABS("elevenlabs"),
+    LOCAL("local");
+
+    companion object {
+        fun fromWire(wire: String?): VoiceMode =
+            entries.firstOrNull { it.wire == wire } ?: VOLC
+    }
+}
+
+enum class AppLanguage(val wire: String, val displayName: String, val localeTag: String) {
+    ZH("zh", "中文", "zh-CN"),
+    EN("en", "English", "en-US"),
+    JA("ja", "日本語", "ja-JP"),
+    ES("es", "Español", "es-ES"),
+    KO("ko", "한국어", "ko-KR"),
+    DE("de", "Deutsch", "de-DE");
+
+    val isChinese: Boolean get() = this == ZH
+
+    companion object {
+        fun fromWire(wire: String?): AppLanguage =
+            entries.firstOrNull { it.wire == wire } ?: ZH
+    }
+}
+
+enum class DeskMode { COMPANION, CLOCK, POMODORO }
+
 enum class CameraFacing { FRONT, BACK }
 
 data class ChatTurn(val role: String, val content: String)
@@ -35,8 +64,14 @@ data class LlmConfig(
     val timeoutMs: Int = 12000,
     val voiceMode: VoiceMode = VoiceMode.VOLC,
     val ttsSpeaker: String = "zh_male_ruyayichen_uranus_bigtts",
+    val openaiVoiceApiKey: String = "",
+    val openaiTtsVoice: String = "nova",
+    val openaiSttModel: String = "whisper-1",
+    val elevenLabsApiKey: String = "",
+    val elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM",
     val language: AppLanguage = AppLanguage.ZH,
-    val wakeWordEnabled: Boolean = false
+    val wakeWordEnabled: Boolean = false,
+    val standbyWakeEnabled: Boolean = false
 )
 
 data class ExecutedStepSummary(

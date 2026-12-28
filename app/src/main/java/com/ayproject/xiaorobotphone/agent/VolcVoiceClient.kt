@@ -606,9 +606,13 @@ class LocalTtsHelper(context: Context) {
     }
 
     fun speak(text: String, isEn: Boolean = false) {
+        speak(text, if (isEn) AppLanguage.EN else AppLanguage.ZH)
+    }
+
+    fun speak(text: String, lang: AppLanguage) {
         if (!ready || text.isBlank()) return
         try {
-            tts?.language = if (isEn) Locale.US else Locale.SIMPLIFIED_CHINESE
+            tts?.language = Locale.forLanguageTag(lang.localeTag)
             tts?.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, null, "xiao-${System.currentTimeMillis()}")
         } catch (_: Exception) {}
     }

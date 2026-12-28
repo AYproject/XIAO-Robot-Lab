@@ -22,6 +22,7 @@
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/AYproject/XIAO-Robot-Lab?style=flat-square&color=FFC54F" /></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Discussions-Join-57B8FF?style=flat-square" /></a>
   <img alt="Platform" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-9C7CFF?style=flat-square" />
+  <img alt="Languages" src="https://img.shields.io/badge/i18n-ZH%20%7C%20EN%20%7C%20JA%20%7C%20ES%20%7C%20KO%20%7C%20DE-56F6EC?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-ABB5C9?style=flat-square" />
 </p>
 
@@ -43,15 +44,20 @@
 
 ## Downloads
 
-Grab prebuilt binaries from the **[v1.0.1 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.0.1)** — no compiler required:
+Grab prebuilt binaries from the **[v1.1.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.0)** — no compiler required:
 
 | Artifact | Description | Size |
 | :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.0.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.1/XIAO-Robot-Lab-v1.0.1.apk)** | Android companion app (API 26+, ready to install) | ~19 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.1/xiao_motor_firmware.bin)** | ESP32-S3 robot firmware (`V1+M1+M2`, Anti-Stall PID, `production` board) | 683 KB |
+| **[`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk)** | Android companion app (API 26+, 6 languages, 4 voice engines) | ~18 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/xiao_motor_firmware.bin)** | ESP32-S3 robot firmware (`V1+M1+M2`, Anti-Stall PID, `production` board) | 683 KB |
 | **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
 
-> **What's new in v1.0.1:** Live local date/weekday/holiday context, zero-key weather (`wttr.in`) & Wikipedia/DuckDuckGo quick lookup, relaxed natural ASR pauses (`1100 ms` server window + `1500 ms` client fallback), **playback echo gate + 500 ms reverb tail guard** to stop self-triggering on loudspeakers, **1-tap global LLM presets** (`OpenAI`, `Gemini`, `Groq`, `DeepSeek`), built-in `SpeechRecognizer` support in System Voice mode, `./gradlew` wrapper, and GitHub Actions CI.
+> **What's new in v1.1.0:**
+> - **4 voice engines** — added global **OpenAI** (`Whisper` STT + `/v1/audio/speech` TTS) and **ElevenLabs** (`eleven_multilingual_v2` MP3 + on-device STT) alongside **Volcengine Seed 2.0** and **System Voice** — all routed through `USAGE_MEDIA` loudspeaker with a `500 ms` reverb echo gate.
+> - **6 UI & voice languages** — `中文`, `English`, `日本語`, `Español`, `한국어`, `Deutsch` across UI labels, mood captions, stop words, wake words, identity replies, TTS/STT locales, and LLM prompt directives.
+> - **Standalone Desk-Pet Mode** — OLED **Nightstand Clock** (peeking sleepy eyes + tap-to-wake), **25/5 Pomodoro Focus Timer** (circular glow arc + spoken phase alert), and subtle **time-of-day ambient tinting**.
+> - **24/7 Standby Wake Word + Sherpa-ONNX KWS Bridge** — works out of the box via continuous `SpeechRecognizer` standby mode, plus a reflection-guarded plug-in bridge for offline **Sherpa-ONNX Zipformer KWS** ([setup guide](./docs/WAKE_WORD_KWS.md)).
+> - **Local Ollama HTTPS Guide** — step-by-step **Tailscale Serve**, **Caddy**, and **Cloudflare Tunnel** docs ([guide](./docs/OLLAMA_HTTPS.md)).
 
 ## Hardware
 
@@ -70,9 +76,9 @@ Built on the open, modular **[Seeed Studio XIAO Robot Kit](https://www.seeedstud
 
 ## Why XIAO Robot Lab?
 
-Most old smartphones still pack an OLED display, dual cameras, dual mics, a speaker, Bluetooth LE, Wi-Fi, and a capable CPU/NPU. **XIAO Robot Lab** pairs that spare phone with the **XIAO Robot Kit** chassis to create **Spark** — an embodied, bilingual desktop pet inspired by LOOI, EMO, and JARVIS:
+Most old smartphones still pack an OLED display, dual cameras, dual mics, a speaker, Bluetooth LE, Wi-Fi, and a capable CPU/NPU. **XIAO Robot Lab** pairs that spare phone with the **XIAO Robot Kit** chassis to create **Spark** — an embodied, multilingual desktop pet inspired by LOOI, EMO, and JARVIS:
 
-- **Your old Android phone** = Brain, OLED expressive face, vision, voice, planning & safety monitor.
+- **Your old Android phone** = Brain, OLED expressive face, nightstand clock, Pomodoro buddy, vision, voice, planning & safety monitor.
 - **XIAO Robot Kit** = Two-wheel differential chassis, encoders, IMU & dual servo arms over BLE.
 - **Broad Android Compatibility** = Uses standard Android SDK APIs only, running cleanly across Android 8.0+ devices (tested on **Huawei Nova 7 / HarmonyOS 4.2, Android 12 compatible layer, API 31**).
 
@@ -80,34 +86,34 @@ Most old smartphones still pack an OLED display, dual cameras, dual mics, a spea
 
 | Sleeping Stage (EN) | Identity & Thinking Eyes (ZH) | Tap-to-Pet Reaction | Settings & Voice Presets | Smooth D-Pad & Actions |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="180" alt="Main OLED stage in English" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="180" alt="Spark self-introduction and thinking eyes" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="180" alt="Tap-to-pet happy reaction" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="180" alt="Settings with bilingual toggle and voice presets" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="180" alt="Directional remote and preset action grid" /> |
+| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="180" alt="Main OLED stage in English" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="180" alt="Spark self-introduction and thinking eyes" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="180" alt="Tap-to-pet happy reaction" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="180" alt="Settings with language toggle and voice presets" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="180" alt="Directional remote and preset action grid" /> |
 
 ## Features
 
-- **Expressive OLED Companion Face (`RobotFace`)**
-  - Dual-tone breathing ambient aura matched to 16 moods, multi-layer glowing eyes with specular glints, floating rising `z Z` sleep particles, orbiting thinking arc, 7-bar liquid speaking equalizer, and concentric amber listening ripples.
+- **Expressive OLED Companion Face (`RobotFace`) & Desk-Pet Mode (`DeskPetViews`)**
+  - Dual-tone breathing ambient aura matched to 16 moods, multi-layer glowing eyes with specular glints, floating rising `z Z` sleep particles, orbiting thinking arc, 7-bar liquid speaking equalizer, concentric amber listening ripples, and **time-of-day ambient tint**.
+  - **OLED Nightstand Clock** (peeking sleepy eyes, date/weekday, tap anywhere to wake) and **25/5 Pomodoro Focus Timer** (glowing circular progress arc, mood eyes, spoken break/focus alert).
   - **Tap-to-pet** haptic bounce and happy smiling arc eyes.
   - **100% text-free** pure visual voice-call stage (inspired by ChatGPT Voice Mode & LOOI) with a floating 3-button smoked-glass control island (`Flip Camera` / `Emergency Stop` / `Hang Up`).
-- **Local-First Safety & Honest Execution**
-  - **STOP always bypasses cloud LLMs and busy locks**, sending priority `S|seq` directly over BLE (2400 ms confirmation timeout, disconnects safely if unconfirmed).
-  - **Two-phase honest speech**: Spark only announces a motion after the robot physically acknowledges (`K|seq`), never claiming completion when disconnected or blocked.
-  - Strict skill registry validation (11 registered skills, max 8 steps per plan, integer bounds checks) and clean pure-JSON chat history.
-- **Full-Duplex Live Voice (Loudspeaker Media Route)**
-  - Supports **Volcengine Coding Plan `Seed ASR 2.0` + `Seed TTS 2.0`** locked to `/api/v3/plan/` endpoints, plus offline Android `TextToSpeech` mode.
-  - Routes playback through **`AudioManager.MODE_NORMAL` + `AudioAttributes.USAGE_MEDIA`** to prevent HarmonyOS/Android from dropping into quiet earpiece call mode.
-  - Includes 40 ms continuous PCM streaming, adaptive energy VAD barge-in, 4 one-tap voice presets (`Butler` / `Yunzhou` / `Ryan EN` / `VV`), and editable `SPEAKER ID`.
-- **Dual-Speed On-Device Vision**
-  - **Fast eye**: Built-in offline `android.media.FaceDetector` for natural mirror gaze tracking and desktop-safe in-place face following (`VisualFollowController`).
-  - **Smart eye**: CameraX live PiP preview (tap to flip front/rear), 3-frame rolling JPEG ring buffer (`512 px`), `8×8` luma motion diff, and an outgoing-only green spatial bearing ruler (`FRONT(+Y) <-L20 | 0 | R20-> HDG:+xx`) stamped before VLM upload so the model knows front/back and left/right accurately.
-- **Embodied Intelligence & Proactive Companion**
-  - `SpatialMemory`: relative odometry heading, 8-sector landmark memory (`"Where is the cup?"`), monocular distance estimation, and `"Turn back and face me"`.
-  - `ProactiveEngine`: greets on user return, shy reaction when approached, scene-change remarks, low-battery alerts, and zero-cloud idle micro-motions with cooldowns.
-  - Multi-angle visual object search (`"Find my cup"`).
-- **Fluid Remote Control & Bilingual Support**
-  - Zero-grey-out **latest-wins preemptive D-pad** and 3×3 preset action grid with tactile press feedback and clearable live BLE console.
-  - Full **English / 中文** UI, local command parser, prompts, and self-introduction.
-  - Built-in **Wake Word Standby Gate** (`"Spark"` / `"Hey Spark"` / `"火种"`, 18 s active conversation window, stop commands always bypass).
-  - Showcase choreography: **`"Bring me the screwdriver"` / `"把螺丝刀拿过来"`** (`MoveForward 300 mm` → `ArmPose 95°/95°` presentation hold).
+- **4 Pluggable Voice Engines (Forced Media Loudspeaker)**
+  - **Volcengine Coding Plan `Seed 2.0`**: streaming `Seed ASR 2.0` + `Seed TTS 2.0` locked to `/api/v3/plan/` endpoints with adaptive barge-in VAD.
+  - **OpenAI Voice**: VAD-gated 16 kHz WAV capture → `Whisper` (`/v1/audio/transcriptions`) + `/v1/audio/speech` MP3 (`nova`/`alloy`/`echo`/`onyx`/`shimmer`).
+  - **ElevenLabs TTS**: multilingual MP3 (`/v1/text-to-speech/{voiceId}`, `eleven_multilingual_v2`) paired with on-device speech recognition.
+  - **System Voice**: built-in `SpeechRecognizer` + `TextToSpeech` mapped to all 6 locales with zero extra API account.
+  - All engines route through **`AudioManager.MODE_NORMAL` + `AudioAttributes.USAGE_MEDIA`** with a **`500 ms` reverb echo gate** so loudspeakers don't flip into quiet earpiece mode or self-trigger ASR.
+- **24/7 Standby Wake Word & Optional `Sherpa-ONNX` KWS**
+  - Out-of-the-box standby wake-word listener (`"Spark"` / `"火种"` / `"スパーク"` / `"스파크"` / `"Chispa"` / `"Funke"`) before tapping Call, yielding the mic cleanly during active calls.
+  - Reflection-guarded bridge for true offline **Sherpa-ONNX Zipformer KWS** — zero APK bloat by default; see **[`docs/WAKE_WORD_KWS.md`](./docs/WAKE_WORD_KWS.md)**.
+- **6-Language Support (`AppStrings`)**
+  - Switch live between **中文 / English / 日本語 / Español / 한국어 / Deutsch** across UI labels, mood captions, stop phrases, wake words, self-introduction, screwdriver delivery, TTS/STT locales, and LLM reply rules.
+- **Local-First Safety, Honest Execution & Live Lookup**
+  - **STOP always bypasses cloud LLMs and busy locks**, sending priority `S|seq` directly over BLE (2400 ms confirmation timeout).
+  - **Two-phase honest speech**: Spark only announces motion after the robot physically acknowledges (`K|seq`), never claiming completion when disconnected or blocked.
+  - Dynamic local date/weekday/holiday context plus zero-key weather (`wttr.in`) and Wikipedia / DuckDuckGo lookup.
+- **Dual-Speed On-Device Vision & Embodied Intelligence**
+  - Offline `android.media.FaceDetector` mirror gaze tracking and desktop-safe in-place face following (`VisualFollowController`).
+  - CameraX live PiP preview (tap to flip front/rear), 3-frame rolling JPEG ring buffer (`512 px`), `8×8` luma motion diff, and outgoing-only green spatial bearing ruler stamped before VLM upload.
+  - `SpatialMemory` (odometry heading, 8-sector landmarks, distance est.), `ProactiveEngine`, and multi-angle visual search (`"Find my cup"`).
 
 ## Architecture
 
@@ -116,15 +122,17 @@ flowchart LR
     User["Voice / Text / Touch"] --> App["XIAO Robot Lab (Kotlin + Compose)"]
     Cam["CameraX (Front / Rear)"] --> Vision["VisionService + Offline FaceDetector"]
     Vision --> App
-    Mic["AudioRecord (16 kHz PCM)"] --> Voice["VolcVoiceClient (Seed ASR 2.0 + VAD)"]
+    Mic["AudioRecord / SpeechRecognizer"] --> Wake["OfflineWakeWordEngine\n(Standby STT / Sherpa-ONNX)"]
+    Mic --> Voice["Voice Layer\n(Seed 2.0 · OpenAI · ElevenLabs · System)"]
+    Wake --> App
     Voice --> App
     App --> Local["Local-First Router\n(STOP · Identity · Delivery · Follow · Switch Cam)"]
-    App --> LLM["OpenAI-Compatible Gateway\n(DeepSeek-V4.1-Flash / VLM)"]
+    App --> LLM["OpenAI-Compatible Gateway\n(Cloud LLM / Ollama HTTPS / VLM)"]
     LLM --> Validator["SkillPlan Validator\n(11 Skills · Max 8 Steps)"]
     Validator --> BLE["StickyRobotClient (BLE GATT)\nV1 + M1 + M2"]
     Local --> BLE
     BLE <--> Robot["XIAO Robot Kit\n(ESP32-S3 · Motors · Encoders · IMU · Servos)"]
-    App --> Spk["AudioTrack (USAGE_MEDIA Loudspeaker)"]
+    App --> Spk["AudioTrack / MediaPlayer\n(USAGE_MEDIA Loudspeaker)"]
 ```
 
 ## Project Structure
@@ -132,18 +140,23 @@ flowchart LR
 ```text
 app/src/main/java/com/ayproject/xiaorobotphone/
 ├── MainActivity.kt              # Edge-to-edge host & runtime permissions
-├── theme/Tokens.kt              # OLED colors, mood palette & bilingual labels
+├── theme/Tokens.kt              # OLED colors, ambient tints & 6-language moods
 ├── robot/
 │   ├── Protocol.kt              # Sticky V1 + M1 + M2 ASCII frame codec
 │   ├── SkillPlan.kt             # 11 registered skills & parameter validator
 │   └── StickyRobotClient.kt     # Serialized BLE GATT central & priority STOP
 ├── agent/
-│   ├── AgentTypes.kt            # Config, body state & planner types
-│   ├── OpenAiGateway.kt         # OpenAI-compatible multimodal client & local prefs
-│   ├── PlanParser.kt            # Bilingual local parser, prompts, wake word & identity
+│   ├── AgentTypes.kt            # Config, 6-lang enum, voice & desk modes
+│   ├── AppStrings.kt            # Localized UI table (ZH/EN/JA/ES/KO/DE)
+│   ├── OpenAiGateway.kt         # Multimodal LLM client & local SharedPreferences
+│   ├── PlanParser.kt            # 6-lang local parser, prompts, wake & identity
+│   ├── WebSearch.kt             # Zero-key weather (wttr.in) & Wiki/DDG lookup
 │   ├── VolcSpeechProtocol.kt    # /api/v3/plan/ Seed ASR 2.0 & TTS 2.0 protocol
-│   ├── VolcVoiceClient.kt       # Media-routed AudioTrack, AudioRecord & barge-in
-│   ├── VoiceVad.kt              # Adaptive RMS VAD for fast TTS interruption
+│   ├── VolcVoiceClient.kt       # Media-routed AudioTrack, echo gate & barge-in
+│   ├── CloudVoiceAdapters.kt    # OpenAI Whisper/TTS & ElevenLabs MP3 adapters
+│   ├── OfflineWakeWordEngine.kt # Sherpa-ONNX KWS reflection bridge + standby STT
+│   ├── LocalSttHelper.kt        # 6-locale Android SpeechRecognizer wrapper
+│   ├── VoiceVad.kt              # Adaptive RMS VAD for capture & barge-in
 │   ├── VisionService.kt         # CameraX PiP, ring buffer, spatial ruler & FaceDetector
 │   ├── SpatialWorld.kt          # Odometry heading, 8-sector landmarks & distance est.
 │   ├── ProactiveEngine.kt       # Return/approach/scene-diff/idle/low-battery engine
@@ -151,7 +164,8 @@ app/src/main/java/com/ayproject/xiaorobotphone/
 │   └── VisualSearchFollow.kt    # In-place face-following controller
 └── ui/
     ├── RobotFace.kt             # Sculpted OLED eyes, aura, particles & tap-to-pet
-    └── XiaoApp.kt               # Main stage, voice call island & bottom sheets
+    ├── DeskPetViews.kt          # OLED Nightstand Clock & 25/5 Pomodoro timer
+    └── XiaoApp.kt               # Main stage, voice call island & settings sheets
 ```
 
 ## Quick Start
@@ -181,9 +195,9 @@ Or build from source in [`firmware/`](./firmware/) using **ESP-IDF `v6.0.2`** (`
    adb shell am start -n com.ayproject.xiaorobotphone/.MainActivity
    ```
 2. On first launch, tap **Connect** (top-right) → grant Bluetooth permissions → scan and select your `XIAO-Robot-Kit`.
-3. Tap the **Settings** button (top-right sliders icon) to pick a model provider and voice engine:
+3. Tap the **Settings** button (top-right sliders icon) to pick your language, model provider, voice engine, and wake-word option:
 
-### Global Model Providers (Works Worldwide)
+### Global Model Providers & Local Ollama
 
 Tap any 1-tap preset inside **Settings → Cloud LLM API** and paste your own API key (stored strictly on-device in `SharedPreferences`, `allowBackup="false"`):
 
@@ -193,11 +207,15 @@ Tap any 1-tap preset inside **Settings → Cloud LLM API** and paste your own AP
 | **Google Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
 | **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
 | **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| **Local Ollama (HTTPS)** | `https://<host>/v1` | `qwen2.5:7b` / `llama3.2-vision` — **[Setup Guide](./docs/OLLAMA_HTTPS.md)** |
 | **Volcengine Coding Plan** | *(your plan endpoint)* | `deepseek-v4.1-flash-1214` |
 | **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, screwdriver) |
 
-- **Voice outside China:** Switch **Voice & Speaker** to **`System TTS`** — uses your phone's built-in `SpeechRecognizer` and `TextToSpeech` with zero extra API account needed.
-- **Volcengine Coding Plan users:** Select **`Seed 2.0`** (endpoints in `VolcSpeechProtocol.kt` are strictly locked to `openspeech.bytedance.com/api/v3/plan/...` to stay inside plan quotas).
+## Docs
+
+- **[Local Ollama over HTTPS (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve, Caddy & Cloudflare Tunnel setup
+- **[Offline Wake-Word KWS (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — Enable optional `Sherpa-ONNX Zipformer KWS` native assets
+- **[Firmware Baseline (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — Upstream attribution & Anti-Stall PID notes
 
 ## BLE Protocol Summary
 
@@ -213,14 +231,15 @@ Compatible with **Sticky V1** (`a2f39c10-7e4b-4d21-8a61-0f3bc9d15001`, shared ch
 | `Q` → `I\|state\|batMv\|l\|r\|imu` | Poll | Battery & sensor telemetry (paused while busy/stopping) |
 | `S\|seq` → `F\|seq\|0` | Priority | Emergency stop bypassing busy & sequence checks |
 
-> **Wake word note:** The built-in `"Spark"` / `"火种"` wake-word gate currently runs inside an active `Seed ASR 2.0` session (zero extra binary size). True 24/7 offline zero-network wake-word spotting via **Sherpa-ONNX Zipformer KWS** is on the roadmap.
-
 ## Roadmap
 
 - [x] Gradle Wrapper (`gradlew`) check-in & GitHub Actions debug APK CI
-- [ ] Offline 24/7 wake-word engine (**Sherpa-ONNX Zipformer KWS**, Apache-2.0)
+- [x] Pluggable **OpenAI** (`Whisper` + TTS) & **ElevenLabs** voice adapters
+- [x] 6-language support (`ZH` / `EN` / `JA` / `ES` / `KO` / `DE`)
+- [x] Standalone Desk-Pet Mode (OLED Clock, 25/5 Pomodoro & time-of-day ambient tint)
+- [x] 24/7 standby wake-word engine + **Sherpa-ONNX Zipformer KWS** reflection bridge
+- [x] Local Ollama HTTPS setup docs (Tailscale / Caddy / Cloudflare Tunnel)
 - [ ] On-device battery & thermal profiling for long docked desktop sessions
-- [ ] Optional OpenAI / ElevenLabs voice adapter
 - [ ] Public Skill / Action plugin interface
 
 ## Acknowledgments

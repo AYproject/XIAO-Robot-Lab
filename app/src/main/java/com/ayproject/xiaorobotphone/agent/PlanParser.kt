@@ -21,35 +21,53 @@ fun isIdentityQuestion(input: String): Boolean {
     if (clean.isEmpty() || clean.length > 32) return false
     val zhHit = listOf("你是谁", "你叫什么", "你叫啥", "你是什么", "自我介绍", "介绍一下自己", "介绍下自己", "介绍一下你", "你来自哪", "你是哪个").any { clean.contains(it) }
     val enHit = listOf("whoareyou", "whatareyou", "whatisyourname", "whatsyourname", "introduceyourself", "tellmeaboutyourself", "whor", "yourname").any { clean.contains(it) }
-    return zhHit || enHit
+    val jaHit = listOf("あなたは誰", "誰ですか", "名前は", "自己紹介").any { clean.contains(it) }
+    val esHit = listOf("quiéneres", "quieneres", "cómosellama", "cómotellamas", "comotellamas", "presentate", "preséntate").any { clean.contains(it) }
+    val koHit = listOf("누구야", "누구니", "누구세요", "이름이뭐", "자기소개").any { clean.contains(it) }
+    val deHit = listOf("werbistdu", "wieheißtdu", "wieheisstdu", "stelldichvor").any { clean.contains(it) }
+    return zhHit || enHit || jaHit || esHit || koHit || deHit
 }
 
-fun identityReply(isEn: Boolean): String = if (isEn) {
-    "I'm Spark, a XIAO Robot desktop pet! An old Android phone is my brain, and XIAO Robot Kit is my body."
-} else {
-    "我是 Spark，一只 XIAO Robot 桌面宠物！安卓旧手机是我的大脑，XIAO Robot Kit 是我的身体。"
+fun identityReply(isEn: Boolean): String = identityReply(if (isEn) AppLanguage.EN else AppLanguage.ZH)
+
+fun identityReply(lang: AppLanguage): String = when (lang) {
+    AppLanguage.ZH -> "我是 Spark，一只 XIAO Robot 桌面宠物！安卓旧手机是我的大脑，XIAO Robot Kit 是我的身体。"
+    AppLanguage.EN -> "I'm Spark, a XIAO Robot desktop pet! An old Android phone is my brain, and XIAO Robot Kit is my body."
+    AppLanguage.JA -> "僕は Spark、XIAO Robot のデスクトップペットです！古い Android スマホが頭脳で、XIAO Robot Kit が体だよ。"
+    AppLanguage.ES -> "¡Soy Spark, una mascota de escritorio XIAO Robot! Un teléfono Android antiguo es mi cerebro y XIAO Robot Kit es mi cuerpo."
+    AppLanguage.KO -> "저는 Spark, XIAO Robot 데스크톱 펫이에요! 오래된 안드로이드 폰이 제 두뇌고, XIAO Robot Kit이 제 몸이에요."
+    AppLanguage.DE -> "Ich bin Spark, ein XIAO Robot Desktop-Begleiter! Ein altes Android-Handy ist mein Gehirn und das XIAO Robot Kit mein Körper."
 }
 
 fun isDeliverScrewdriverCommand(input: String): Boolean {
     val clean = input.trim().lowercase().replace(Regex("[，,。！!？?~、'’\\s]"), "")
-    if (clean.isEmpty() || clean.length > 36) return false
+    if (clean.isEmpty() || clean.length > 44) return false
     val zh = clean.contains("螺丝刀") &&
         listOf("拿", "递", "送", "给", "带", "取").any { clean.contains(it) }
     val en = clean.contains("screwdriver") &&
         listOf("bring", "hand", "pass", "fetch", "get", "give", "deliver").any { clean.contains(it) }
-    return zh || en
+    val ja = clean.contains("ドライバー") && listOf("持", "渡", "取", "ちょうだい").any { clean.contains(it) }
+    val es = clean.contains("destornillador") && listOf("trae", "pasa", "dame", "lleva").any { clean.contains(it) }
+    val ko = clean.contains("드라이버") && listOf("가져", "줘", "건네").any { clean.contains(it) }
+    val de = clean.contains("schraubendreher") && listOf("bring", "gib", "reich", "hol").any { clean.contains(it) }
+    return zh || en || ja || es || ko || de
 }
 
-fun deliverScrewdriverReply(isEn: Boolean): String = if (isEn) {
-    "Right away. Bringing your screwdriver now."
-} else {
-    "收到，马上把螺丝刀给您送过来。"
+fun deliverScrewdriverReply(isEn: Boolean): String = deliverScrewdriverReply(if (isEn) AppLanguage.EN else AppLanguage.ZH)
+
+fun deliverScrewdriverReply(lang: AppLanguage): String = when (lang) {
+    AppLanguage.ZH -> "收到，马上把螺丝刀给您送过来。"
+    AppLanguage.EN -> "Right away. Bringing your screwdriver now."
+    AppLanguage.JA -> "了解！ドライバーを持っていきますね。"
+    AppLanguage.ES -> "Enseguida. Te llevo el destornillador ahora."
+    AppLanguage.KO -> "알겠어요! 드라이버를 바로 가져다드릴게요."
+    AppLanguage.DE -> "Sofort! Ich bringe dir den Schraubendreher."
 }
 
 data class WakeMatchResult(val matched: Boolean, val remainder: String = "")
 
 private val WAKE_PREFIX_REGEX = Regex(
-    "^(?:(?:hey|hi|ok|hello|yo)[,\\s]*)?(?:spark|sparks|火种|小火种|斯帕克|思帕克)[,\\s，。！!、:：]*(.*)$",
+    "^(?:(?:hey|hi|ok|hello|yo|oye|hola|hallo|안녕|やあ)[,\\s]*)?(?:spark|sparks|火种|小火种|斯帕克|思帕克|スパーク|すぱーく|스파크|chispa|funke)[,\\s，。！!、:：]*(.*)$",
     RegexOption.IGNORE_CASE
 )
 private val WAKE_ZH_GREET_REGEX = Regex(
@@ -63,8 +81,9 @@ fun matchWakeWord(input: String): WakeMatchResult {
     WAKE_PREFIX_REGEX.find(trimmed)?.let { return WakeMatchResult(true, it.groupValues[1].trim()) }
     WAKE_ZH_GREET_REGEX.find(trimmed)?.let { return WakeMatchResult(true, it.groupValues[1].trim()) }
     val lower = trimmed.lowercase()
-    if (lower.contains("hey spark") || lower.contains("hi spark") || lower.contains("火种")) {
-        val after = trimmed.replace(Regex(".*?(?:hey\\s*spark|hi\\s*spark|火种)[,\\s，。！!、]*", RegexOption.IGNORE_CASE), "").trim()
+    val hitToken = listOf("hey spark", "hi spark", "火种", "スパーク", "すぱーく", "스파크", "oye chispa", "hallo funke").firstOrNull { lower.contains(it) }
+    if (hitToken != null) {
+        val after = trimmed.replace(Regex(".*?(?:hey\\s*spark|hi\\s*spark|火种|スパーク|すぱーく|스파크|oye\\s*chispa|hallo\\s*funke)[,\\s，。！!、]*", RegexOption.IGNORE_CASE), "").trim()
         return WakeMatchResult(true, after)
     }
     return WakeMatchResult(false)
@@ -72,12 +91,13 @@ fun matchWakeWord(input: String): WakeMatchResult {
 
 fun isLocalStopPhrase(input: String): Boolean {
     val clean = input.trim().lowercase().replace(Regex("[，,。！!？?~、\\s]"), "")
-    if (clean.isEmpty() || clean.length > 20) return false
+    if (clean.isEmpty() || clean.length > 24) return false
     if (clean.contains("不要停") || clean.contains("别停") || clean.contains("不停") || clean.contains("dontstop") || clean.contains("don'tstop")) return false
-    if (clean in setOf("stop", "halt", "freeze", "quiet", "shutup", "停", "停停", "等下", "等一下", "等等")) return true
+    if (clean in setOf("stop", "halt", "freeze", "quiet", "shutup", "停", "停停", "等下", "等一下", "等等", "stopp", "para", "alto", "basta", "detente", "멈춰", "정지", "그만", "스톱")) return true
     val zh = listOf("停下", "停止", "急停", "别动", "不要动", "站住", "停下来", "停一下", "别跳了", "别跳", "别转了", "别转", "别走了", "别走", "暂停", "住手", "快停", "赶紧停", "马上停", "立刻停", "安静", "闭嘴").any { clean.contains(it) }
     val en = listOf("stopmoving", "stopdancing", "stopnow", "emergencystop", "holdstill", "freeze", "bequiet").any { clean.contains(it) }
-    return zh || en
+    val multi = listOf("止まって", "ストップ", "やめて", "静かに", "detente", "notemuevas", "silencio", "멈춰", "움직이지마", "조용히", "stehenbleiben", "aufhören", "notstopp", "ruhe").any { clean.contains(it) }
+    return zh || en || multi
 }
 
 fun detectCameraSwitchCommand(input: String): CameraSwitchCommand {
@@ -219,14 +239,26 @@ fun formatLiveTimeContext(isEn: Boolean = false, now: ZonedDateTime = ZonedDateT
     }
 }
 
-fun buildPlannerSystemPrompt(bodyState: RobotBodyState? = null, isEn: Boolean = false): String = buildString {
+fun buildPlannerSystemPrompt(bodyState: RobotBodyState? = null, isEn: Boolean = false): String =
+    buildPlannerSystemPrompt(bodyState, if (isEn) AppLanguage.EN else AppLanguage.ZH)
+
+fun buildPlannerSystemPrompt(bodyState: RobotBodyState? = null, lang: AppLanguage): String = buildString {
+    val isEn = lang != AppLanguage.ZH
     appendLine(formatLiveTimeContext(isEn))
     appendLine()
     if (isEn) {
+        val replyLangName = when (lang) {
+            AppLanguage.JA -> "Japanese"
+            AppLanguage.ES -> "Spanish"
+            AppLanguage.KO -> "Korean"
+            AppLanguage.DE -> "German"
+            else -> "English"
+        }
         appendLine("You are Spark, a calm, witty, Jarvis-inspired XIAO Robot desktop pet.")
         appendLine("Identity (always consistent): You are Spark, a XIAO Robot desktop pet; an old Android phone is your brain, and XIAO Robot Kit is your body.")
         appendLine("Output ONLY one strict JSON object (no markdown, no extra text):")
-        appendLine("{\"mood\":\"<mood>\",\"reply\":\"<concise spoken English reply, under 18 words>\",\"steps\":[...]}")
+        appendLine("{\"mood\":\"<mood>\",\"reply\":\"<concise spoken $replyLangName reply, under 18 words>\",\"steps\":[...]}")
+        appendLine("ALWAYS write the \"reply\" field naturally in $replyLangName.")
         appendLine()
         appendLine("[Honesty]")
         appendLine("- When steps is non-empty, only announce intent (e.g. 'On it, spinning now.'). NEVER claim it already finished!")

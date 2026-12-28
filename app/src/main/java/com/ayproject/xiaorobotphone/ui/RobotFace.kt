@@ -67,6 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ayproject.xiaorobotphone.agent.AppLanguage
 import com.ayproject.xiaorobotphone.theme.RobotMood
 import com.ayproject.xiaorobotphone.theme.XiaoColors
 import com.ayproject.xiaorobotphone.theme.eyeColorFor
@@ -96,6 +97,7 @@ fun RobotFace(
     externalGazeX: Double = 0.0,
     externalGazeY: Double = 0.0,
     isEn: Boolean = false,
+    appLanguage: AppLanguage = if (isEn) AppLanguage.EN else AppLanguage.ZH,
     onPet: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -401,7 +403,7 @@ fun RobotFace(
         if (!voiceStage) {
             Spacer(modifier = Modifier.height(10.dp))
             AnimatedContent(
-                targetState = Pair(replyText, moodLabelFor(effectiveMood, isEn)),
+                targetState = Pair(replyText, moodLabelFor(effectiveMood, appLanguage)),
                 transitionSpec = {
                     (fadeIn(tween(240)) + scaleIn(initialScale = 0.96f, animationSpec = tween(240))) togetherWith
                         fadeOut(tween(180))

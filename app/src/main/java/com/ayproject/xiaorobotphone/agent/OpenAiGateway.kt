@@ -21,8 +21,14 @@ private const val KEY_MODEL = "model"
 private const val KEY_API_KEY = "api_key"
 private const val KEY_VOICE_MODE = "voice_mode"
 private const val KEY_TTS_SPEAKER = "tts_speaker"
+private const val KEY_OPENAI_VOICE_KEY = "openai_voice_key"
+private const val KEY_OPENAI_TTS_VOICE = "openai_tts_voice"
+private const val KEY_OPENAI_STT_MODEL = "openai_stt_model"
+private const val KEY_ELEVENLABS_KEY = "elevenlabs_api_key"
+private const val KEY_ELEVENLABS_VOICE_ID = "elevenlabs_voice_id"
 private const val KEY_LANGUAGE = "app_language"
 private const val KEY_WAKE_WORD = "wake_word_enabled"
+private const val KEY_STANDBY_WAKE = "standby_wake_enabled"
 private const val KEY_JARVIS_MIGRATED = "jarvis_voice_migrated_v1"
 private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
@@ -52,10 +58,16 @@ fun loadLlmConfig(context: Context): LlmConfig {
         model = sp.getString(KEY_MODEL, d.model)?.trim()?.ifEmpty { d.model } ?: d.model,
         apiKey = sp.getString(KEY_API_KEY, "")?.trim() ?: "",
         timeoutMs = d.timeoutMs,
-        voiceMode = if (voiceRaw == VoiceMode.LOCAL.wire) VoiceMode.LOCAL else VoiceMode.VOLC,
+        voiceMode = VoiceMode.fromWire(voiceRaw),
         ttsSpeaker = speaker,
-        language = if (langRaw == AppLanguage.EN.wire) AppLanguage.EN else AppLanguage.ZH,
-        wakeWordEnabled = sp.getBoolean(KEY_WAKE_WORD, false)
+        openaiVoiceApiKey = sp.getString(KEY_OPENAI_VOICE_KEY, "")?.trim() ?: "",
+        openaiTtsVoice = sp.getString(KEY_OPENAI_TTS_VOICE, d.openaiTtsVoice)?.trim()?.ifEmpty { d.openaiTtsVoice } ?: d.openaiTtsVoice,
+        openaiSttModel = sp.getString(KEY_OPENAI_STT_MODEL, d.openaiSttModel)?.trim()?.ifEmpty { d.openaiSttModel } ?: d.openaiSttModel,
+        elevenLabsApiKey = sp.getString(KEY_ELEVENLABS_KEY, "")?.trim() ?: "",
+        elevenLabsVoiceId = sp.getString(KEY_ELEVENLABS_VOICE_ID, d.elevenLabsVoiceId)?.trim()?.ifEmpty { d.elevenLabsVoiceId } ?: d.elevenLabsVoiceId,
+        language = AppLanguage.fromWire(langRaw),
+        wakeWordEnabled = sp.getBoolean(KEY_WAKE_WORD, false),
+        standbyWakeEnabled = sp.getBoolean(KEY_STANDBY_WAKE, false)
     )
 }
 
@@ -67,8 +79,14 @@ fun saveLlmConfig(context: Context, config: LlmConfig) {
         .putString(KEY_API_KEY, config.apiKey.trim())
         .putString(KEY_VOICE_MODE, config.voiceMode.wire)
         .putString(KEY_TTS_SPEAKER, config.ttsSpeaker.trim())
+        .putString(KEY_OPENAI_VOICE_KEY, config.openaiVoiceApiKey.trim())
+        .putString(KEY_OPENAI_TTS_VOICE, config.openaiTtsVoice.trim())
+        .putString(KEY_OPENAI_STT_MODEL, config.openaiSttModel.trim())
+        .putString(KEY_ELEVENLABS_KEY, config.elevenLabsApiKey.trim())
+        .putString(KEY_ELEVENLABS_VOICE_ID, config.elevenLabsVoiceId.trim())
         .putString(KEY_LANGUAGE, config.language.wire)
         .putBoolean(KEY_WAKE_WORD, config.wakeWordEnabled)
+        .putBoolean(KEY_STANDBY_WAKE, config.standbyWakeEnabled)
         .putBoolean(KEY_JARVIS_MIGRATED, true)
         .apply()
 }
@@ -94,8 +112,8 @@ suspend fun planWithOpenAiGateway(
     }
 
     val messages = JSONArray()
-    val isEn = config.language == AppLanguage.EN
-    messages.put(JSONObject().put("role", "system").put("content", buildPlannerSystemPrompt(bodyState, isEn)))
+    val isEn = config.language != AppLanguage.ZH
+    messages.put(JSONObject().put("role", "system").put("content", buildPlannerSystemPrompt(bodyState, config.language)))
     val recent = history.takeLast(6)
     for (t in recent) {
         messages.put(JSONObject().put("role", t.role).put("content", t.content))

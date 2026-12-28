@@ -20,7 +20,7 @@ class LocalSttHelper(private val context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     @Volatile private var active = false
-    @Volatile private var isEn = false
+    @Volatile private var language = AppLanguage.ZH
     @Volatile private var callbacks: LiveVoiceCallbacks? = null
 
     fun isAvailable(): Boolean = try {
@@ -29,9 +29,12 @@ class LocalSttHelper(private val context: Context) {
         false
     }
 
-    fun start(english: Boolean, cb: LiveVoiceCallbacks): Boolean {
+    fun start(english: Boolean, cb: LiveVoiceCallbacks): Boolean =
+        start(if (english) AppLanguage.EN else AppLanguage.ZH, cb)
+
+    fun start(lang: AppLanguage, cb: LiveVoiceCallbacks): Boolean {
         if (!isAvailable()) return false
-        isEn = english
+        language = lang
         callbacks = cb
         active = true
         mainHandler.post {
@@ -40,7 +43,7 @@ class LocalSttHelper(private val context: Context) {
                 recognizer = SpeechRecognizer.createSpeechRecognizer(context).apply {
                     setRecognitionListener(object : RecognitionListener {
                         override fun onReadyForSpeech(params: Bundle?) {
-                            if (active) callbacks?.onStatus(if (isEn) "Listening" else "我在听")
+                            if (active) callbacks?.onStatus(stringsFor(language).listeningStatus)
                         }
                         override fun onBeginningOfSpeech() {}
                         override fun onRmsChanged(rmsdB: Float) {}
@@ -51,7 +54,7 @@ class LocalSttHelper(private val context: Context) {
                             Log.d(tag, "STT err=$error")
                             if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
                                 active = false
-                                callbacks?.onError(if (isEn) "Microphone permission required" else "需要麦克风权限")
+                                callbacks?.onError(stringsFor(language).micPermReq)
                             } else {
                                 restartSoon(350)
                             }
@@ -83,7 +86,7 @@ class LocalSttHelper(private val context: Context) {
 
     private fun listenOnce() {
         if (!active) return
-        val localeTag = if (isEn) Locale.US.toLanguageTag() else Locale.SIMPLIFIED_CHINESE.toLanguageTag()
+        val localeTag = Locale.forLanguageTag(language.localeTag).toLanguageTag()
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag)
