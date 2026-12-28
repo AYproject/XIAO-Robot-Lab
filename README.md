@@ -3,17 +3,16 @@
 <h1>XIAO Robot Lab</h1>
 
 <p><strong>Don't recycle your old phone. Give it a body.</strong></p>
-<p>Turn a spare Android phone into the expressive OLED brain, eyes, ears, and voice of your <strong>XIAO Robot Kit</strong> — meet <strong>Spark</strong>.</p>
+<p>Turn a spare Android phone into the expressive OLED brain, eyes, ears, and voice of an embodied desktop robot — meet <strong>Spark</strong>.</p>
 
 <p>
   <a href="./README_ZH.md">中文文档</a> •
-  <a href="https://ayproject.github.io/XIAO-Robot-Lab/">⚡ Flash Firmware in Browser</a> •
-  <a href="#demo">Demo</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#what-makes-spark-different">Highlights</a> •
+  <a href="#bring-your-own-body">BLE Protocol</a> •
   <a href="#downloads">Downloads</a> •
-  <a href="#hardware">Hardware</a> •
-  <a href="#features">Features</a> •
-  <a href="#screenshots">Screenshots</a> •
-  <a href="#quick-start">Quick Start</a>
+  <a href="#quick-start">Quick Start</a> •
+  <a href="https://ayproject.github.io/XIAO-Robot-Lab/">⚡ Web Flasher</a>
 </p>
 
 <p>
@@ -21,121 +20,188 @@
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?style=flat-square&color=39E8A0" /></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/AYproject/XIAO-Robot-Lab?style=flat-square&color=FFC54F" /></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Discussions-Join-57B8FF?style=flat-square" /></a>
-  <img alt="Platform" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-9C7CFF?style=flat-square" />
+  <img alt="Android" src="https://img.shields.io/badge/Android-8.0%2B-9C7CFF?style=flat-square" />
   <img alt="Languages" src="https://img.shields.io/badge/i18n-ZH%20%7C%20EN%20%7C%20JA%20%7C%20ES%20%7C%20KO%20%7C%20DE-56F6EC?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-ABB5C9?style=flat-square" />
 </p>
+
+<br/>
+
+<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.gif" width="270" alt="Spark live demo preview" />
+</a>
+
+<p><sub>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">Watch the full 1m 24s HD demo with audio (720p MP4)</a></sub></p>
 
 </div>
 
 ---
 
-## Demo
+## Pick How You Want to Try It
 
-<p align="center">
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
-    <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.gif" width="260" alt="Spark live demo preview" />
-  </a>
-</p>
+| Mode | What You Need | What You Get in 60 Seconds |
+| :--- | :--- | :--- |
+| **A · Phone Only** | Any spare Android 8.0+ phone | Standalone **OLED desk-pet** — 16 moods, voice chat, nightstand clock & 25/5 Pomodoro timer. |
+| **B · Bring Your Own Body** | Any ESP32, Arduino, or nRF52 rover | Implement a **20-byte ASCII BLE contract** ([spec](./docs/BRING_YOUR_OWN_BODY.md)) and Spark drives your chassis. |
+| **C · Reference Kit** | Optional **[XIAO Robot Kit](#reference-hardware-optional)** | Ready-made firmware via the **[1-click browser flasher](https://ayproject.github.io/XIAO-Robot-Lab/)** — zero toolchain setup. |
 
-<p align="center">
-  <strong>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">Watch full 1m 24s HD demo video with audio (720p MP4)</a></strong>
-</p>
-
-## Downloads
-
-Grab prebuilt binaries from the **[v1.1.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.0)** — no compiler required:
-
-| Artifact | Description | Size |
-| :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk)** | Android companion app (API 26+, 6 languages, 4 voice engines) | ~18 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/xiao_motor_firmware.bin)** | ESP32-S3 robot firmware (`V1+M1+M2`, Anti-Stall PID, `production` board) | 683 KB |
-| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
-
-> **What's new in v1.1.0:**
-> - **4 voice engines** — added global **OpenAI** (`Whisper` STT + `/v1/audio/speech` TTS) and **ElevenLabs** (`eleven_multilingual_v2` MP3 + on-device STT) alongside **Volcengine Seed 2.0** and **System Voice** — all routed through `USAGE_MEDIA` loudspeaker with a `500 ms` reverb echo gate.
-> - **6 UI & voice languages** — `中文`, `English`, `日本語`, `Español`, `한국어`, `Deutsch` across UI labels, mood captions, stop words, wake words, identity replies, TTS/STT locales, and LLM prompt directives.
-> - **Standalone Desk-Pet Mode** — OLED **Nightstand Clock** (peeking sleepy eyes + tap-to-wake), **25/5 Pomodoro Focus Timer** (circular glow arc + spoken phase alert), and subtle **time-of-day ambient tinting**.
-> - **24/7 Standby Wake Word + Sherpa-ONNX KWS Bridge** — works out of the box via continuous `SpeechRecognizer` standby mode, plus a reflection-guarded plug-in bridge for offline **Sherpa-ONNX Zipformer KWS** ([setup guide](./docs/WAKE_WORD_KWS.md)).
-> - **Local Ollama HTTPS Guide** — step-by-step **Tailscale Serve**, **Caddy**, and **Cloudflare Tunnel** docs ([guide](./docs/OLLAMA_HTTPS.md)).
-
-## Hardware
-
-Built on the open, modular **[Seeed Studio XIAO Robot Kit](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)** ([Getting Started Wiki](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)):
-
-<p align="center">
-  <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">
-    <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/xiao-robot-kit.jpg" width="560" alt="Seeed Studio XIAO Robot Kit" />
-  </a>
-</p>
-
-- **Controller**: XIAO ESP32-S3 Plus (dual-core LX7 @ 240 MHz, 8 MB PSRAM, 16 MB Flash, Wi-Fi + BLE 5.0)
-- **All-in-One Carrier Board**: 2× GC9112 H-bridge motor drivers, 4× PWM servo ports, onboard **LSM6DS3TR-C** 6-axis IMU, 2S 7.4 V LiPo charging & power switch, Grove expansion (`I2C` / `UART` / `RGB`)
-- **Actuators Included**: 2× N20 encoder-geared DC motors, 2× Feetech FT1190M metal-gear servos, wheels & ball casters
-- **Links**: **[Buy on Seeed Studio](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)** • **[Official Wiki](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)** • **[Firmware Source (`firmware/`)](./firmware/)**
-
-## Why XIAO Robot Lab?
-
-Most old smartphones still pack an OLED display, dual cameras, dual mics, a speaker, Bluetooth LE, Wi-Fi, and a capable CPU/NPU. **XIAO Robot Lab** pairs that spare phone with the **XIAO Robot Kit** chassis to create **Spark** — an embodied, multilingual desktop pet inspired by LOOI, EMO, and JARVIS:
-
-- **Your old Android phone** = Brain, OLED expressive face, nightstand clock, Pomodoro buddy, vision, voice, planning & safety monitor.
-- **XIAO Robot Kit** = Two-wheel differential chassis, encoders, IMU & dual servo arms over BLE.
-- **Broad Android Compatibility** = Uses standard Android SDK APIs only, running cleanly across Android 8.0+ devices (tested on **Huawei Nova 7 / HarmonyOS 4.2, Android 12 compatible layer, API 31**).
-
-## Screenshots
-
-| Sleeping Stage (EN) | Identity & Thinking Eyes (ZH) | Tap-to-Pet Reaction | Settings & Voice Presets | Smooth D-Pad & Actions |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="180" alt="Main OLED stage in English" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="180" alt="Spark self-introduction and thinking eyes" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="180" alt="Tap-to-pet happy reaction" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="180" alt="Settings with language toggle and voice presets" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="180" alt="Directional remote and preset action grid" /> |
-
-## Features
-
-- **Expressive OLED Companion Face (`RobotFace`) & Desk-Pet Mode (`DeskPetViews`)**
-  - Dual-tone breathing ambient aura matched to 16 moods, multi-layer glowing eyes with specular glints, floating rising `z Z` sleep particles, orbiting thinking arc, 7-bar liquid speaking equalizer, concentric amber listening ripples, and **time-of-day ambient tint**.
-  - **OLED Nightstand Clock** (peeking sleepy eyes, date/weekday, tap anywhere to wake) and **25/5 Pomodoro Focus Timer** (glowing circular progress arc, mood eyes, spoken break/focus alert).
-  - **Tap-to-pet** haptic bounce and happy smiling arc eyes.
-  - **100% text-free** pure visual voice-call stage (inspired by ChatGPT Voice Mode & LOOI) with a floating 3-button smoked-glass control island (`Flip Camera` / `Emergency Stop` / `Hang Up`).
-- **4 Pluggable Voice Engines (Forced Media Loudspeaker)**
-  - **Volcengine Coding Plan `Seed 2.0`**: streaming `Seed ASR 2.0` + `Seed TTS 2.0` locked to `/api/v3/plan/` endpoints with adaptive barge-in VAD.
-  - **OpenAI Voice**: VAD-gated 16 kHz WAV capture → `Whisper` (`/v1/audio/transcriptions`) + `/v1/audio/speech` MP3 (`nova`/`alloy`/`echo`/`onyx`/`shimmer`).
-  - **ElevenLabs TTS**: multilingual MP3 (`/v1/text-to-speech/{voiceId}`, `eleven_multilingual_v2`) paired with on-device speech recognition.
-  - **System Voice**: built-in `SpeechRecognizer` + `TextToSpeech` mapped to all 6 locales with zero extra API account.
-  - All engines route through **`AudioManager.MODE_NORMAL` + `AudioAttributes.USAGE_MEDIA`** with a **`500 ms` reverb echo gate** so loudspeakers don't flip into quiet earpiece mode or self-trigger ASR.
-- **24/7 Standby Wake Word & Optional `Sherpa-ONNX` KWS**
-  - Out-of-the-box standby wake-word listener (`"Spark"` / `"火种"` / `"スパーク"` / `"스파크"` / `"Chispa"` / `"Funke"`) before tapping Call, yielding the mic cleanly during active calls.
-  - Reflection-guarded bridge for true offline **Sherpa-ONNX Zipformer KWS** — zero APK bloat by default; see **[`docs/WAKE_WORD_KWS.md`](./docs/WAKE_WORD_KWS.md)**.
-- **6-Language Support (`AppStrings`)**
-  - Switch live between **中文 / English / 日本語 / Español / 한국어 / Deutsch** across UI labels, mood captions, stop phrases, wake words, self-introduction, screwdriver delivery, TTS/STT locales, and LLM reply rules.
-- **Local-First Safety, Honest Execution & Live Lookup**
-  - **STOP always bypasses cloud LLMs and busy locks**, sending priority `S|seq` directly over BLE (2400 ms confirmation timeout).
-  - **Two-phase honest speech**: Spark only announces motion after the robot physically acknowledges (`K|seq`), never claiming completion when disconnected or blocked.
-  - Dynamic local date/weekday/holiday context plus zero-key weather (`wttr.in`) and Wikipedia / DuckDuckGo lookup.
-- **Dual-Speed On-Device Vision & Embodied Intelligence**
-  - Offline `android.media.FaceDetector` mirror gaze tracking and desktop-safe in-place face following (`VisualFollowController`).
-  - CameraX live PiP preview (tap to flip front/rear), 3-frame rolling JPEG ring buffer (`512 px`), `8×8` luma motion diff, and outgoing-only green spatial bearing ruler stamped before VLM upload.
-  - `SpatialMemory` (odometry heading, 8-sector landmarks, distance est.), `ProactiveEngine`, and multi-angle visual search (`"Find my cup"`).
+---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    User["Voice / Text / Touch"] --> App["XIAO Robot Lab (Kotlin + Compose)"]
-    Cam["CameraX (Front / Rear)"] --> Vision["VisionService + Offline FaceDetector"]
-    Vision --> App
-    Mic["AudioRecord / SpeechRecognizer"] --> Wake["OfflineWakeWordEngine\n(Standby STT / Sherpa-ONNX)"]
-    Mic --> Voice["Voice Layer\n(Seed 2.0 · OpenAI · ElevenLabs · System)"]
-    Wake --> App
-    Voice --> App
-    App --> Local["Local-First Router\n(STOP · Identity · Delivery · Follow · Switch Cam)"]
-    App --> LLM["OpenAI-Compatible Gateway\n(Cloud LLM / Ollama HTTPS / VLM)"]
-    LLM --> Validator["SkillPlan Validator\n(11 Skills · Max 8 Steps)"]
-    Validator --> BLE["StickyRobotClient (BLE GATT)\nV1 + M1 + M2"]
-    Local --> BLE
-    BLE <--> Robot["XIAO Robot Kit\n(ESP32-S3 · Motors · Encoders · IMU · Servos)"]
-    App --> Spk["AudioTrack / MediaPlayer\n(USAGE_MEDIA Loudspeaker)"]
+Most old smartphones already carry an OLED screen, dual cameras, dual mics, a speaker, BLE, Wi-Fi, and far more compute than a microcontroller. Instead of stuffing everything onto one board, **Spark splits the job cleanly**: the **phone** owns perception, expression, and planning; the **MCU** owns real-time reflexes, watchdogs, and safe braking.
+
+<p align="center">
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/architecture.png" width="100%" alt="XIAO Robot Lab Split-Brain Architecture: Cloud/Local AI, Spare Android Phone Brain, and 20-byte BLE MCU Body" />
+</p>
+
+---
+
+## What Makes Spark Different
+
+### A face that actually feels alive
+Inspired by LOOI, EMO, and ChatGPT Voice Mode, Spark swaps stiff status text for a breathing dual-tone OLED face — rising `z Z` sleep particles, an orbiting thinking arc, a 7-bar liquid equalizer, tap-to-pet happy eyes, and a **100% text-free** voice call stage. When idle, flip into **OLED Nightstand Clock** or **25/5 Pomodoro Focus** mode with gentle time-of-day ambient tinting.
+
+### Talks globally, without interrupting itself
+Pick the voice stack that fits where you live: **OpenAI** (`Whisper` + TTS), **ElevenLabs** (`eleven_multilingual_v2`), **Volcengine `Seed 2.0`**, or built-in **System Voice** across **6 languages** (`EN`, `ZH`, `JA`, `ES`, `KO`, `DE`). Everything routes through media loudspeaker output (`MODE_NORMAL` + `USAGE_MEDIA`) so older phones never slip into quiet earpiece call mode — plus a standby wake-word listener and an optional offline **Sherpa-ONNX KWS** bridge ([guide](./docs/WAKE_WORD_KWS.md)).
+
+### Honest by design — never lies about moving
+Most LLM robots happily say *"Done dancing!"* even when Bluetooth dropped ten seconds ago. Spark waits until the chassis physically acknowledges (`K|seq`) before announcing a motion, injects live battery/arm/IMU telemetry into every prompt, and lets **`STOP` bypass the LLM and busy locks completely** over a priority `S|seq` frame.
+
+### Eyes that know left from right
+Fast offline `FaceDetector` tracks your face and turns the chassis safely in place, while CameraX keeps a live front/rear PiP preview (tap to flip). Before any frame goes to a vision model, Spark stamps a translucent green bearing ruler onto the **outgoing JPEG only** so the model stops confusing image-left with robot-left.
+
+### Your models, cloud or self-hosted
+One-tap presets connect **OpenAI**, **Google Gemini**, **Groq**, **DeepSeek**, or **Volcengine Coding Plan** — or wrap your local **[Ollama](./docs/OLLAMA_HTTPS.md)** server in HTTPS via Tailscale Serve, Caddy, or Cloudflare Tunnel. Simple actions (wave, spin, dance, stop, screwdriver delivery) also work offline with zero API keys.
+
+<details>
+<summary><strong>🛠️ 3 real-world bugs that shaped this design (engineering notes)</strong></summary>
+
+<br/>
+
+| What Broke | Why It Happened | Fix in XIAO Robot Lab |
+| :--- | :--- | :--- |
+| **Robot talked to itself** | Media loudspeaker output bypasses OEM hardware AEC on older Android skins (e.g. Nova 7). | Software **Echo Gate** + `500 ms` reverb tail guard + `480 ms` pre-roll barge-in + relaxed `1100 ms / 1500 ms` ASR endpointing. |
+| **"Done!" while wheels stayed still** | Optimistic speech before BLE ACK, plus `[done:dance]` history tags made the LLM drop JSON `steps`. | Two-phase honest speech (`K|seq` first), strict **JSON-only** chat history, `response_format` fallback, and 11-skill validation (`≤8` steps). |
+| **VLM flipped front/rear directions** | Portrait phone uses front cam as `+Y` and rear cam as `-Y`, reversing left/right perspective. | Outgoing-only green spatial bearing ruler (`FRONT(+Y)/L20\|0\|R20/HDG`) stamped after `8×8` luma diff, plus 8-sector landmark memory. |
+
+</details>
+
+---
+
+## Bring Your Own Body
+
+No proprietary lock-in. Any **ESP32**, **ESP32-S3**, **Arduino**, or **nRF52** rover that implements this tiny **20-byte ASCII BLE GATT** contract can serve as Spark's body in an evening.
+
+<p align="center">
+  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/byob-protocol.png" width="100%" alt="Bring Your Own Body — 20-byte ASCII BLE Handshake, Capabilities, ACK-Before-Speech, and Priority Emergency Stop" />
+</p>
+
+| Frame | Direction | Purpose |
+| :--- | :--- | :--- |
+| `RV1` → `V\|1` | Handshake | Required protocol check (unlocks presets, drive & stop) |
+| `RC` → `C\|2\|DM,TD,WV,AP,TM` | Negotiate | Optional capability flags (mm move, deg turn, wave, arms, telemetry) |
+| `A\|seq\|id` | Cmd | Preset animations (`1` wave, `2` handshake, `3` open_arms, `4` home, `5` greeting, `6` spin, `7` dance) |
+| `M\|seq\|mm` / `T\|seq\|L\|R\|deg` | Cmd | Measured move / turn with `P\|seq` `250 ms` lease heartbeat |
+| `G\|seq\|l\|r\|ms` | Cmd | Dual-arm servo target (`100..2500 ms`; client inverts left servo `180 - leftDeg`) |
+| `Q` → `I\|state\|batMv\|l\|r\|imu` | Poll | Battery & sensor telemetry (paused while busy/stopping) |
+| `S\|seq` → `F\|seq\|0` | Priority | Emergency stop bypassing busy & sequence checks (`~100 ms` on bench) |
+
+👉 **[Read the full `BRING_YOUR_OWN_BODY.md` implementation guide](./docs/BRING_YOUR_OWN_BODY.md)** *(UUIDs, error codes, watchdog rules & minimal checklist)*
+
+---
+
+## Screenshots
+
+| Sleeping Stage (EN) | Identity & Thinking (ZH) | Tap-to-Pet Reaction | Settings & Voices | Smooth D-Pad & Actions |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="176" alt="Main OLED stage in English" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="176" alt="Spark self-introduction and thinking eyes" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="176" alt="Tap-to-pet happy reaction" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="176" alt="Settings with language and voice presets" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="176" alt="Directional remote and preset action grid" /> |
+
+---
+
+## Downloads
+
+Prebuilt binaries from **[v1.1.0 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.0)** — no compiler required:
+
+| Artifact | Description | Size |
+| :--- | :--- | :---: |
+| **[`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk)** | Android app (API 26+, 6 languages, 4 voice engines, Clock & Pomodoro) | ~18 MB |
+| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/xiao_motor_firmware.bin)** | ESP32-S3 reference firmware (`V1+M1+M2`, Anti-Stall PID, `production`) | 683 KB |
+| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | Full 1m 24s HD demo video with audio (720×1280) | 8.2 MB |
+
+---
+
+## Quick Start
+
+1. **Install the Android App** — sideload [`XIAO-Robot-Lab-v1.1.0.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.0/XIAO-Robot-Lab-v1.1.0.apk) on any Android 8.0+ phone. *(Already usable standalone as a Desk-Pet!)*
+2. **Flash a Reference Chassis (optional)** — open the **[1-Click Browser Firmware Flasher](https://ayproject.github.io/XIAO-Robot-Lab/)** in desktop Chrome/Edge, plug in USB-C, and flash in ~20 seconds.
+3. **Pair & Configure** — tap **Connect** (top-right) to scan over BLE, then open **Settings** to pick your language, model provider (keys stay strictly local in `SharedPreferences`, `allowBackup="false"`), voice engine, and standby wake-word.
+
+<details>
+<summary><strong>CLI build, esptool & model provider presets</strong></summary>
+
+<br/>
+
+**Build Android APK from source** (Android Studio or JDK 17 + Gradle 8.11):
+```bash
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.ayproject.xiaorobotphone/.MainActivity
 ```
 
-## Project Structure
+**Flash firmware via `esptool`** (app partition at `0x10000`, SHA-256 `79D71536...965B157`):
+```bash
+esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin
+```
+
+**Supported LLM providers** (1-tap presets inside Settings):
+
+| Provider | Base URL | Suggested Model |
+| :--- | :--- | :--- |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| **Google Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
+| **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
+| **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| **Local Ollama (HTTPS)** | `https://<host>/v1` | `qwen2.5:7b` / `llama3.2-vision` — **[Guide](./docs/OLLAMA_HTTPS.md)** |
+| **Volcengine Coding Plan** | *(your plan endpoint)* | `deepseek-v4.1-flash-1214` *(speech locked to `/api/v3/plan/`)* |
+| **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, screwdriver) |
+
+</details>
+
+---
+
+## Reference Hardware (Optional)
+
+<table>
+  <tr>
+    <td width="300" align="center">
+      <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/xiao-robot-kit.jpg" width="270" alt="Seeed Studio XIAO Robot Kit reference chassis" />
+    </td>
+    <td>
+      <p>The firmware and mechanics in this repo were developed and bench-tested on the modular <strong>Seeed Studio XIAO Robot Kit</strong> (any BLE rover implementing the protocol above works too):</p>
+      <ul>
+        <li><strong>MCU:</strong> XIAO ESP32-S3 Plus (dual-core LX7 @ 240 MHz, 8 MB PSRAM, 16 MB Flash, BLE 5.0)</li>
+        <li><strong>Board:</strong> 2× GC9112 motor drivers, 4× PWM servo ports, onboard <strong>LSM6DS3TR-C</strong> 6-axis IMU, 2S LiPo charging, Grove ports</li>
+        <li><strong>Actuators:</strong> 2× N20 encoder-geared DC motors, 2× Feetech FT1190M metal-gear servos</li>
+        <li><strong>Links:</strong> <a href="./firmware/">Firmware Source</a> • <a href="https://ayproject.github.io/XIAO-Robot-Lab/">1-Click Flasher</a> • <a href="https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/">Official Wiki</a> • <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">Hardware Page</a></li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+*Compatibility note: Android app uses standard Android SDK APIs only and has been tested on Android 8.0+ devices (including Huawei Nova 7 / HarmonyOS 4.2 compatible layer, API 31).*
+
+---
+
+## Docs & Source Map
+
+- **[Bring Your Own Body (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — 20-byte BLE contract for custom ESP32 / Arduino / nRF52 chassis
+- **[Local Ollama over HTTPS (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve, Caddy (Bearer auth) & Cloudflare Tunnel
+- **[Offline Wake-Word KWS (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — Add optional `Sherpa-ONNX Zipformer KWS` native assets
+- **[Firmware Baseline (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — Upstream attribution & Anti-Stall Boost PID notes
+
+<details>
+<summary><strong>📂 Project Structure</strong></summary>
 
 ```text
 app/src/main/java/com/ayproject/xiaorobotphone/
@@ -168,87 +234,23 @@ app/src/main/java/com/ayproject/xiaorobotphone/
     └── XiaoApp.kt               # Main stage, voice call island & settings sheets
 ```
 
-## Quick Start
-
-### Prerequisites
-- **Android Studio** (or JDK 17 + Gradle 8.11 + Android SDK 35 / Build-Tools 34–35)
-- An Android 8.0+ (API 26+) phone with BLE, microphone, and camera (tested on Huawei Nova 7, HarmonyOS 4.2 / API 31)
-- A **XIAO Robot Kit** running Sticky-compatible BLE firmware (`V1`, optionally `M1`/`M2` extensions)
-
-### Flash Robot Firmware (ESP32-S3)
-
-- **Easiest (zero install):** Open the **[1-Click Browser Firmware Flasher](https://ayproject.github.io/XIAO-Robot-Lab/)** in desktop Chrome or Edge, plug in USB-C, and flash `bootloader.bin` + `partition-table.bin` + `xiao_motor_firmware.bin` directly in ~20 seconds.
-- **CLI alternative:** Flash the prebuilt `xiao_motor_firmware.bin` (app partition at `0x10000`, `production` board profile, SHA-256 `79D71536...965B157`) with `esptool`:
-
-```bash
-esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin
-```
-
-Or build from source in [`firmware/`](./firmware/) using **ESP-IDF `v6.0.2`** (`IDF_TARGET=esp32s3`, `STICKY_ROBOT_PROFILE=production`). See [`firmware/BASELINE.md`](./firmware/BASELINE.md) for upstream attribution and changes.
-
-### Build & Install Android App
-
-1. Open this folder directly in **Android Studio** and click **Run**, or build via the bundled Gradle wrapper:
-   ```bash
-   ./gradlew :app:assembleDebug
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   adb shell am start -n com.ayproject.xiaorobotphone/.MainActivity
-   ```
-2. On first launch, tap **Connect** (top-right) → grant Bluetooth permissions → scan and select your `XIAO-Robot-Kit`.
-3. Tap the **Settings** button (top-right sliders icon) to pick your language, model provider, voice engine, and wake-word option:
-
-### Global Model Providers & Local Ollama
-
-Tap any 1-tap preset inside **Settings → Cloud LLM API** and paste your own API key (stored strictly on-device in `SharedPreferences`, `allowBackup="false"`):
-
-| Provider | Base URL | Suggested Model |
-| :--- | :--- | :--- |
-| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| **Google Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
-| **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
-| **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
-| **Local Ollama (HTTPS)** | `https://<host>/v1` | `qwen2.5:7b` / `llama3.2-vision` — **[Setup Guide](./docs/OLLAMA_HTTPS.md)** |
-| **Volcengine Coding Plan** | *(your plan endpoint)* | `deepseek-v4.1-flash-1214` |
-| **Offline Rules** | *(none required)* | Built-in local parser (wave, dance, spin, screwdriver) |
-
-## Docs
-
-- **[Bring Your Own Body (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — Connect any ESP32, Arduino, or nRF52 chassis over a 20-byte BLE protocol (or run standalone with just a spare phone)
-- **[Local Ollama over HTTPS (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve, Caddy & Cloudflare Tunnel setup
-- **[Offline Wake-Word KWS (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — Enable optional `Sherpa-ONNX Zipformer KWS` native assets
-- **[Firmware Baseline (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — Upstream attribution & Anti-Stall PID notes
-
-## BLE Protocol Summary
-
-Compatible with **Sticky V1** (`a2f39c10-7e4b-4d21-8a61-0f3bc9d15001`, shared characteristic `a2f39c11-7e4b-4d21-8a61-0f3bc9d15001`), with optional `M1`/`M2` capability negotiation via `RC`:
-
-| Frame | Direction | Purpose |
-| :--- | :--- | :--- |
-| `RV1` → `V\|1` | Handshake | Protocol version check |
-| `RC` → `C\|2\|DM,TD,WV,AP,TM` | Negotiate | Optional distance move, turn deg, wave, arm pose, telemetry |
-| `A\|seq\|id` | Cmd | Preset actions (`1` wave, `2` handshake, `3` open_arms, `4` home, `5` greeting, `6` spin, `7` dance) |
-| `M\|seq\|mm` / `T\|seq\|L\|R\|deg` | Cmd | Measured move / turn with `P\|seq` 250 ms lease heartbeat |
-| `G\|seq\|l\|r\|ms` | Cmd | Custom arm pose (client inverts left servo `180 - leftDeg`) |
-| `Q` → `I\|state\|batMv\|l\|r\|imu` | Poll | Battery & sensor telemetry (paused while busy/stopping) |
-| `S\|seq` → `F\|seq\|0` | Priority | Emergency stop bypassing busy & sequence checks |
+</details>
 
 ## Roadmap
 
-- [x] Gradle Wrapper (`gradlew`) check-in & GitHub Actions debug APK CI
-- [x] Pluggable **OpenAI** (`Whisper` + TTS) & **ElevenLabs** voice adapters
+- [x] Gradle Wrapper (`gradlew`) & GitHub Actions debug APK CI
+- [x] OpenAI (`Whisper` + TTS) & ElevenLabs voice adapters
 - [x] 6-language support (`ZH` / `EN` / `JA` / `ES` / `KO` / `DE`)
-- [x] Standalone Desk-Pet Mode (OLED Clock, 25/5 Pomodoro & time-of-day ambient tint)
+- [x] Standalone Desk-Pet Mode (OLED Clock, 25/5 Pomodoro & ambient tint)
 - [x] 24/7 standby wake-word engine + **Sherpa-ONNX Zipformer KWS** reflection bridge
-- [x] Local Ollama HTTPS setup docs (Tailscale / Caddy / Cloudflare Tunnel)
-- [ ] On-device battery & thermal profiling for long docked desktop sessions
-- [ ] Public Skill / Action plugin interface
+- [x] Local Ollama HTTPS docs & **Bring Your Own Body** BLE spec
+- [ ] Long-duration battery & thermal profiling for docked desktop phones
+- [ ] Community chassis examples (Arduino / nRF52 / 3D-printed rover)
 
-## Acknowledgments
+## Acknowledgments & License
 
-- Built for the [Seeed Studio XIAO Robot Kit](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)
-- Compatible with the [XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky) BLE protocol (Apache-2.0)
+- Reference chassis: [Seeed Studio XIAO Robot Kit](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/) • Upstream BLE baseline: [XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)
 - Companion UX inspired by **LOOI**, **EMO**, **Loona**, and **ChatGPT Voice Mode**
-
-## License
+- Thanks to [@flaviomartil](https://github.com/flaviomartil) for improving `docs/OLLAMA_HTTPS.md` (PR #6)
 
 Released under the [Apache License 2.0](LICENSE).
