@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk"><img src="./docs/assets/spark-apk-en.svg" width="164" alt="Download Android APK v1.1.1"></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.2.0/XIAO-Robot-Lab-v1.2.0.apk"><img src="./docs/assets/spark-apk-en.svg" width="164" alt="Download Android APK v1.2.0"></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4"><img src="./docs/assets/spark-video-en.svg" width="164" alt="Watch the 38-second demo"></a>
 </p>
 
@@ -41,7 +41,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">Full demo · 1:24</a>　·　<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1">Release notes</a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">Full demo · 1:24</a>　·　<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.2.0">Release notes</a>
 </p>
 
 <a id="start"></a>
@@ -50,9 +50,9 @@
 
 **All you need is an Android 8.0+ phone.** You can skip pairing and API keys.
 
-> **v1.1.1 is a debuggable build signed with an Android debug certificate.** A different signing key may prevent an in-place update. Read [what leaves the phone](./docs/PRIVACY.md) before using voice, camera or model features.
+> **v1.2.0 is the first non-debuggable release-signed build.** Upgrading from earlier debug-signed builds (`v1.0.0`–`v1.1.1`) requires uninstalling once first (note non-secret preferences before uninstalling). Read [what leaves the phone](./docs/PRIVACY.md) before using voice, camera or model features.
 
-1. [Download the APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk) and install it on the phone. The [release page](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1) lists the SHA-256 checksum.
+1. [Download the APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.2.0/XIAO-Robot-Lab-v1.2.0.apk) and install it on the phone. The [release page](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.2.0) lists the SHA-256 checksum.
 2. Open **XIAO Robot Lab** and tap Spark’s face. Watch the eyes change as you touch the screen.
 3. Try **Clock** on your nightstand or **Pomodoro** for a 25-minute focus session and a 5-minute break.
 
@@ -78,7 +78,7 @@ Open **AI &amp; Settings** (对话与模型). For a first test without credentia
 
 The app has presets for OpenAI, Gemini, Groq and DeepSeek. It also supports an OpenAI-compatible HTTPS endpoint and Volcengine Coding Plan. For model IDs and endpoints, see the [settings implementation](./app/src/main/java/com/ayproject/xiaorobotphone/ui/XiaoApp.kt).
 
-Use Android system speech or configure OpenAI speech, ElevenLabs TTS or Volcengine speech. Cloud speech services process audio or text remotely. Standby wake in v1.1.1 needs Spark in the foreground. System recognition may use the network. See [wake words and Sherpa-ONNX compatibility](./docs/WAKE_WORD_KWS.md).
+Use Android system speech or configure OpenAI speech, ElevenLabs TTS or Volcengine speech. Cloud speech services process audio or text remotely. Standby wake in v1.2.0 needs Spark in the foreground. System recognition may use the network. See [wake words and Sherpa-ONNX compatibility](./docs/WAKE_WORD_KWS.md).
 
 <p align="center">
   <img src="./docs/images/main-en.png" width="27%" alt="Sleeping face">&nbsp;&nbsp;
@@ -135,7 +135,7 @@ You’ll need a [Seeed Studio XIAO Robot Kit](https://www.seeedstudio.com/XIAO-R
 <details>
 <summary><strong>Firmware files and hardware details</strong></summary>
 
-The [web flasher manifest](./docs/manifest.json) includes the bootloader, partition table and app. The [standalone firmware binary](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin) is the app image only, for a compatible partition layout at `0x10000`.
+The [web flasher manifest](./docs/manifest.json) includes the bootloader, partition table and app. The [standalone firmware binary](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.2.0/xiao_motor_firmware.bin) is the app image only, for a compatible partition layout at `0x10000`.
 
 The reference carrier uses GC9112 motor drivers, an LSM6DS3TR-C IMU, N20 encoder motors and FT1190M servos. See the [firmware baseline](./firmware/BASELINE.md) for the production profile and ESP-IDF version.
 

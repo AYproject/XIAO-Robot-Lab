@@ -2,7 +2,7 @@
 
 ## Using the Android download
 
-In [v1.1.1](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1), open **Settings → Perception & Companion → Standby Wake Word**. Allow microphone access, keep Spark in the foreground with no active call and say “Hey Spark”. Standby listening pauses when the app leaves the foreground or starts a call.
+In [v1.2.0](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.2.0), open **Settings → Perception & Companion → Standby Wake Word**. Allow microphone access, keep Spark in the foreground with no active call and say “Hey Spark”. Standby listening pauses when the app leaves the foreground or starts a call.
 
 The APK uses Android's [SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer). Availability, supported languages and network use depend on your installed recognition service. Even with **Offline Rules** selected, recognition can send audio off the phone. [What leaves the phone?](./PRIVACY.md)
 
@@ -12,8 +12,8 @@ If Spark does not respond, first check microphone permission and whether ordinar
 
 The download does not include a Sherpa-ONNX AAR or keyword model. Local keyword spotting covers the wake phrase. Recognition and planning after wake-up still depend on the configured services.
 
-> **Compatibility note for v1.1.1**
-> The [v1.1.1 bridge](https://github.com/AYproject/XIAO-Robot-Lab/blob/v1.1.1/app/src/main/java/com/ayproject/xiaorobotphone/agent/OfflineWakeWordEngine.kt#L126-L134) looks up a zero-argument `createStream()`. The standard [Sherpa-ONNX 2.0.4 Android AAR](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4) exposes `createStream(String)`. Adding that AAR and a model alone will not activate this path. Initialization can fall back to system recognition even if the engine label shows Sherpa.
+> **Compatibility note (`v1.2.0+`)**
+> `v1.2.0` tries `createStream(String)` first (matching [Sherpa-ONNX 2.0.4 Android AAR](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4)) and falls back to zero-argument `createStream()` for older AARs, while reporting the actual running backend (`SpeechRecognizer` vs `Sherpa-ONNX KWS`) in the UI. Earlier `v1.1.1` only looked up zero-argument `createStream()`.
 
 The bridge on main now tries the string overload first, supports the older no-argument form and tracks the selected backend after startup. A working model and device check are still required.
 

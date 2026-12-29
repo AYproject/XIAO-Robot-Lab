@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk"><img src="./docs/assets/spark-apk-zh.svg" width="164" alt="下载 Android APK v1.1.1"></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.2.0/XIAO-Robot-Lab-v1.2.0.apk"><img src="./docs/assets/spark-apk-zh.svg" width="164" alt="下载 Android APK v1.2.0"></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4"><img src="./docs/assets/spark-video-zh.svg" width="164" alt="观看 38 秒实机演示"></a>
 </p>
 
@@ -41,7 +41,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">完整有声演示 · 1:24</a>　·　<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1">版本说明</a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">完整有声演示 · 1:24</a>　·　<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.2.0">版本说明</a>
 </p>
 
 <a id="start"></a>
@@ -50,9 +50,9 @@
 
 **找一台 Android 8.0 或更新版本的手机。** 第一次打开 Spark，可以先跳过蓝牙连接和模型配置。
 
-> **v1.1.1 是可调试的开发版**，使用 Android 调试证书签名。换签后可能无法覆盖安装。使用语音、相机或模型前，请先看[数据与隐私说明](./docs/PRIVACY.md#zh)。
+> **v1.2.0 起改用正式发布证书签名并关闭调试。** 从早期调试版（`v1.0.0`–`v1.1.1`）升级时需先卸载一次旧包（卸载前可记下非敏感配置）。使用语音、相机或模型前，请先看[数据与隐私说明](./docs/PRIVACY.md#zh)。
 
-1. 在手机上[下载 APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk) 并安装。[发布页](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)提供了安装包的 SHA-256 校验值。
+1. 在手机上[下载 APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.2.0/XIAO-Robot-Lab-v1.2.0.apk) 并安装。[发布页](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.2.0)提供了安装包的 SHA-256 校验值。
 2. 打开 **XIAO Robot Lab**，轻轻摸一下屏幕上的脸，看看 Spark 的眼睛有什么变化。
 3. 睡前切到「床头时钟」，或打开「番茄钟」，让 Spark 陪你专注 25 分钟，再休息 5 分钟。
 
@@ -78,7 +78,7 @@
 
 应用内置 OpenAI、Gemini、Groq 和 DeepSeek 预设，也支持兼容 OpenAI 接口的 HTTPS 服务和火山引擎 Coding Plan。具体的模型名与服务地址见[设置页源码](./app/src/main/java/com/ayproject/xiaorobotphone/ui/XiaoApp.kt)。
 
-语音可选安卓系统语音、OpenAI 语音、ElevenLabs 语音合成或火山引擎语音。云端语音服务会远程处理音频或文字。v1.1.1 的待机唤醒需要 App 在前台，系统识别可能联网。详见[唤醒词与 Sherpa-ONNX 兼容性](./docs/WAKE_WORD_KWS.md)。
+语音可选安卓系统语音、OpenAI 语音、ElevenLabs 语音合成或火山引擎语音。云端语音服务会远程处理音频或文字。v1.2.0 的待机唤醒需要 App 在前台，系统识别可能联网。详见[唤醒词与 Sherpa-ONNX 兼容性](./docs/WAKE_WORD_KWS.md)。
 
 <p align="center">
   <img src="./docs/images/main-en.png" width="27%" alt="睡眠表情">&nbsp;&nbsp;
@@ -135,7 +135,7 @@ Android      ←  ESP32-S3    F|7|0    执行成功
 <details>
 <summary><strong>固件文件与硬件型号</strong></summary>
 
-[网页烧录清单](./docs/manifest.json)包含引导程序、分区表和应用固件。[单独下载的固件](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)仅包含应用镜像，适用于应用分区位于 `0x10000` 的兼容布局。
+[网页烧录清单](./docs/manifest.json)包含引导程序、分区表和应用固件。[单独下载的固件](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.2.0/xiao_motor_firmware.bin)仅包含应用镜像，适用于应用分区位于 `0x10000` 的兼容布局。
 
 参考底盘使用 GC9112 电机驱动器、LSM6DS3TR-C 惯性传感器、N20 编码器电机和 FT1190M 舵机。生产配置和 ESP-IDF 版本见[固件基线](./firmware/BASELINE.md)。
 
