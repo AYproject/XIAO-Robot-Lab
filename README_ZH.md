@@ -1,237 +1,178 @@
-<div align="center">
-
-<h1>XIAO Robot Lab</h1>
-
-<p><strong>别急着回收旧手机，给它装一副身体。</strong></p>
-<p>用闲置安卓手机充当桌面机器人的 OLED 表情大脑、眼睛、耳朵与声音 —— 认识一下 <strong>Spark（火种）</strong>。</p>
-
-<p>
-  <a href="./README.md">English</a> •
-  <a href="#架构设计">架构设计</a> •
-  <a href="#核心亮点">核心亮点</a> •
-  <a href="#任意底盘接入">BLE 协议</a> •
-  <a href="#下载安装">下载安装</a> •
-  <a href="#快速开始">快速开始</a> •
-  <a href="https://ayproject.github.io/XIAO-Robot-Lab/">⚡ 浏览器刷机</a>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/spark-logo-dark.svg">
+    <img src="./docs/assets/spark-logo-light.svg" width="640" alt="XIAO Robot Lab">
+  </picture>
 </p>
 
-<p>
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml/badge.svg" /></a>
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?style=flat-square&color=39E8A0" /></a>
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/AYproject/XIAO-Robot-Lab?style=flat-square&color=FFC54F" /></a>
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Discussions-交流区-57B8FF?style=flat-square" /></a>
-  <img alt="Android" src="https://img.shields.io/badge/Android-8.0%2B-9C7CFF?style=flat-square" />
-  <img alt="Languages" src="https://img.shields.io/badge/多语言-ZH%20%7C%20EN%20%7C%20JA%20%7C%20ES%20%7C%20KO%20%7C%20DE-56F6EC?style=flat-square" />
-  <img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-ABB5C9?style=flat-square" />
+<h1 align="center">让旧手机长出手臂和轮子</h1>
+
+<p align="center">
+  <strong>Spark</strong> 是一只装在安卓手机里的桌宠。接上 <strong>ESP32</strong> 底盘，它就能转向你、挥手打招呼。<br>复用手机的摄像头、麦克风和屏幕，按需接入 <strong>LLM</strong>，体验轻量级具身智能。
 </p>
 
-<br/>
+<p align="center">
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?label=release&amp;color=ff824c" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-57d7b9" alt="Android 8.0+">
+  <a href="#hardware"><img src="https://img.shields.io/badge/ESP32--S3-BLE-81bdff" alt="ESP32-S3 BLE"></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-b5a3ff" alt="Apache 2.0"></a>
+</p>
 
-<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.gif" width="270" alt="Spark 实机演示预览" />
-</a>
+<p align="center">
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk"><img src="./docs/assets/spark-apk-zh.svg" width="164" alt="下载 Android APK v1.1.1"></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4"><img src="./docs/assets/spark-video-zh.svg" width="164" alt="观看 38 秒实机演示"></a>
+</p>
 
-<p><sub>▶️ <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4">38 秒精华版</a> &nbsp;•&nbsp; <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">完整 1 分 24 秒高清有声演示（720p MP4）</a></sub></p>
+<p align="center">
+  <a href="./README.md"><strong>English</strong></a> ·
+  <a href="#start">快速上手</a> ·
+  <a href="#architecture">工作原理</a> ·
+  <a href="#hardware">组装小车</a> ·
+  <a href="./docs/BRING_YOUR_OWN_BODY.md">蓝牙协议</a>
+</p>
 
-</div>
+<p align="center">
+  <img src="./docs/images/tap-to-pet.png" width="20%" alt="轻触屏幕，Spark 眯眼笑起来">
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4"><img src="./docs/images/spark-demo.gif" width="25%" alt="Spark 桌面机器人实拍，点击观看有声视频"></a>
+  <img src="./docs/images/remote-dpad.png" width="20%" alt="遥控方向键和预设动作">
+</p>
 
----
+<p align="center">
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4">完整有声演示 · 1:24</a>　·　<a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1">版本说明</a>
+</p>
 
-<details open>
-<summary><strong>目录索引</strong></summary>
+<a id="start"></a>
 
-- [三种上手方式](#三种上手方式没有底盘也能玩) · [架构设计](#架构设计) · [核心亮点](#核心亮点)
-- [任意底盘接入（BLE）](#任意底盘接入) · [实机截图](#实机截图) · [下载安装](#下载安装) · [快速开始](#快速开始)
-- [参考硬件与 3D 外壳](#参考硬件可选) · [进阶文档与目录](#进阶文档与目录) · [后续规划](#后续规划) · [致谢与协议](#致谢与协议)
+## 先用一台手机试试
+
+**找一台 Android 8.0 或更新版本的手机。** 第一次打开 Spark，可以先跳过蓝牙连接和模型配置。
+
+1. 在手机上[下载 APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk) 并安装。[发布页](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)提供了安装包的 SHA-256 校验值。
+2. 打开 **XIAO Robot Lab**，轻轻摸一下屏幕上的脸，看看 Spark 的眼睛有什么变化。
+3. 睡前切到「床头时钟」，或打开「番茄钟」，让 Spark 陪你专注 25 分钟，再休息 5 分钟。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/spark-concept-zh-dark.svg">
+    <img src="./docs/assets/spark-concept-zh.svg" width="100%" alt="旧安卓手机接入 LLM，配上 ESP32-S3 底盘，就成了会挥手的 Spark。">
+  </picture>
+</p>
+
+### 和 Spark 聊一聊
+
+打开「对话与模型」，先选「系统语音」和「离线规则」，再点「保存接口配置」，就可以不填密钥试用。界面支持中文、英语、日语、西班牙语、韩语和德语。
+
+| 想试什么 | 怎么设置 |
+| --- | --- |
+| 听它介绍自己 | 问一句“你是谁？”手机的系统语音识别可能仍需联网。 |
+| 自由对话、规划连续动作 | 选「云端大模型」，选择服务商，填写密钥并核对模型名称。也可以[通过 HTTPS 接入自己的 Ollama](./docs/OLLAMA_HTTPS.md)。 |
+| 问它镜头里有什么 | 选一个支持图像输入的模型，打开摄像头预览。使用远程模型时，应用会把选中的画面发给模型服务。 |
+
+<details>
+<summary><strong>模型、语音与唤醒词</strong></summary>
+
+应用内置 OpenAI、Gemini、Groq 和 DeepSeek 预设，也支持兼容 OpenAI 接口的 HTTPS 服务和火山引擎 Coding Plan。具体的模型名与服务地址见[设置页源码](./app/src/main/java/com/ayproject/xiaorobotphone/ui/XiaoApp.kt)。
+
+语音可选安卓系统语音、OpenAI 语音、ElevenLabs 语音合成或火山引擎语音。云端语音服务会远程处理音频或文字。想在手机上检测唤醒词，可参考 [Sherpa-ONNX 接入指南](./docs/WAKE_WORD_KWS.md)。
+
+<p align="center">
+  <img src="./docs/images/main-en.png" width="22%" alt="睡眠表情">
+  <img src="./docs/images/intro-zh.png" width="22%" alt="Spark 正在回答问题">
+  <img src="./docs/images/settings.png" width="22%" alt="语言、语音与模型设置">
+</p>
 
 </details>
 
-<p align="center">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/concept-vertical-zh.png" width="740" alt="旧安卓手机（内置 LLM + 视觉 + 语音） + BLE 5.0 + XIAO ESP32-S3 Plus + 电机舵机 + 3D 打印件 = Spark 桌面具身机器人" />
-</p>
+<a id="architecture"></a>
 
-## 三种上手方式（没有底盘也能玩）
+## 一句“挥挥手”是怎么执行的
 
-| 模式 | 需要什么 | 60 秒能体验到什么 |
-| :--- | :--- | :--- |
-| **A · 纯手机独立模式** | 任意闲置 Android 8.0+ 手机 | 变身 **OLED 桌面宠物**：16 种情绪表情、语音对话、床头时钟与 25/5 番茄钟。 |
-| **B · 任意自制底盘** | 任意 ESP32 / Arduino / nRF52 小车 | 实现一套 **20 字节 ASCII BLE 协议**（[规范](./docs/BRING_YOUR_OWN_BODY.md)），就能直接接入 Spark。 |
-| **C · 参考套件** | 可选 **[XIAO Robot Kit](#参考硬件可选)** | 通过 **[浏览器一键刷机页](https://ayproject.github.io/XIAO-Robot-Lab/)** 20 秒刷入现成固件，免装编译环境。 |
-
----
-
-## 架构设计
-
-绝大多数旧手机本来就自带 OLED 屏、双摄、双麦、扬声器、BLE 和 Wi-Fi，算力远超单片机。我们没有把所有功能硬塞进一块 MCU，而是做了**脑体分离**：**手机**负责感知、表达和规划，**单片机**只管实时闭环、看门狗和安全刹停。
+你说 **“挥挥手”**，手机可以用本地规则匹配动作，也可以请大语言模型（LLM）规划。安卓应用会检查底盘是否支持该动作、参数是否在允许范围内。ESP32-S3 收到指令后驱动手臂，再把执行结果发回手机。
 
 <p align="center">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/architecture-zh.png" width="100%" alt="XIAO Robot Lab 脑体分离架构图：可选云端/本地AI、旧安卓手机大脑与 20 字节 BLE 小车底盘" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/spark-architecture-zh-dark.svg">
+    <img src="./docs/assets/spark-architecture-zh.svg" width="100%" alt="LLM 选择挥手动作，手机校验后通过蓝牙发给 ESP32-S3，手臂挥动后回传结果。">
+  </picture>
 </p>
 
----
-
-## 核心亮点
-
-### 真正“有生命感”的表情脸
-Spark 用双色呼吸光场、漂浮 `z Z` 睡眠粒子、思考轨道光环、7 柱声波均衡器和摸头笑眼代替冰冷状态文字；语音通话态 **100% 零文字**。放桌上不用连车时，还能一键切到 **OLED 床头时钟** 或 **25/5 番茄钟**，并带昼夜环境色调。
-
-### 全球通用语音，且不再自言自语
-支持 **OpenAI**（`Whisper` + TTS）、**ElevenLabs**（`eleven_multilingual_v2`）、**豆包 `Seed 2.0`** 以及系统自带语音，全面覆盖 **6 国语言**（`中 / 英 / 日 / 西 / 韩 / 德`）。音频强制走媒体外放通道（`MODE_NORMAL` + `USAGE_MEDIA`），避免老手机误入听筒小音量；同时自带待机唤醒词，并预留离线 **Sherpa-ONNX KWS** 桥接（[配置指南](./docs/WAKE_WORD_KWS.md)）。
-
-### 诚实执行 —— 绝不“嘴上完成了、轮子没动”
-很多大模型机器人哪怕蓝牙早断了，也会笑眯眯地说“我跳完舞啦！”。Spark 改为**两阶段诚实播报**：只有等底盘物理确认 `K|seq` 受理后才开口，每次请求注入真实电量/臂角/IMU 状态；**`STOP` 急停绕过云端和忙锁**，直发高优先 `S|seq` 刹停。
-
-### 分得清前后左右的眼睛
-内置离线 `FaceDetector` 负责低延迟眼神追随和原地安全追人，CameraX 支持前/后摄画中画实时切换。向视觉模型上传图片前，仅在**发给模型的 JPEG 顶部**压制绿色空间方位标尺，彻底解决 VLM 搞混“画面左侧”和“小车左侧”的问题。
-
-### 云端或本地模型随心换
-设置内一键切换 **OpenAI / Gemini / Groq / DeepSeek / 火山 Coding Plan**，也可按 **[Ollama HTTPS 指南](./docs/OLLAMA_HTTPS.md)** 用 Tailscale Serve、Caddy 或 Cloudflare Tunnel 接入本地大模型。基础动作（挥手 / 跳舞 / 转圈 / 急停）无需联网也能离线响应。
+**为什么这套方案很轻？** 屏幕、摄像头、麦克风和扬声器都来自手机。手机能在本地追踪人脸，还能让底盘原地转向你。大模型可以运行在你选择的服务器上，底盘上的控制器只需处理蓝牙通信、电机和传感器。
 
 <details>
-<summary><strong>🛠️ 实测踩出来的 3 个真实工程坑（点开查看）</strong></summary>
+<summary><strong>看看蓝牙里实际传输了什么</strong></summary>
 
-<br/>
+每帧最多 20 个 ASCII 字节。下面这次挥手的指令序号是 7。
 
-| 翻车现象 | 根本原因 | 解决方案 |
-| :--- | :--- | :--- |
-| **机器人说话时自己打断自己** | 老安卓系统（如 Nova 7）走媒体外放通道时，会绕过系统硬件回声消除（AEC）。 | 软件**回声门控** + `500 ms` 尾音消散保护 + `480 ms` 预缓冲打断 + 放宽至 `1100 ms / 1500 ms` 断句窗口。 |
-| **没连车也说“完成”，且漏掉动作** | 在 BLE 受理前就提前乐观播报；对话历史里混入 `[已完成:跳舞]` 标签诱发模型模仿成纯文本。 | 等 `K|seq` 再开口；对话历史改**严格纯 JSON**；启用 `response_format` 并带回退 + 11 技能白名单校验。 |
-| **双摄看图时方向总说反** | 竖屏前摄朝 `+Y`、后摄朝 `-Y`，左右镜像关系与用户视角相反。 | 先算 `8×8` 亮度变化，再在上传帧顶部压制绿色空间标尺（`FRONT(+Y)/L20\|0\|R20/HDG`），配合 8 扇区地标记忆。 |
+```text
+Android      →  ESP32-S3    A|7|1    请求挥手
+Android      ←  ESP32-S3    K|7      已受理
+Android      ←  ESP32-S3    F|7|0    执行成功
+```
+
+第一条回执只表示控制器接受了指令，最后一条才给出执行结果。每个计划最多包含 8 步，所有动作都要通过[手机端校验](./app/src/main/java/com/ayproject/xiaorobotphone/robot/SkillPlan.kt)。
+
+**急停 STOP** 由手机直接发给底盘，无需等待模型。参考固件检测到蓝牙断开就会停轮。如果连接还在但消息停了，直接驱动的超时时间为 450 毫秒，定距移动和定角转弯为 1,200 毫秒。详见[固件参数](./firmware/shared_protocol/robot_protocol.h)和[蓝牙客户端](./app/src/main/java/com/ayproject/xiaorobotphone/robot/StickyRobotClient.kt)。
 
 </details>
 
----
+<a id="hardware"></a>
 
-## 任意底盘接入
+## 装上轮子和手臂
 
-无需绑定特定硬件 —— 任何 **ESP32 / ESP32-S3 / Arduino / nRF52** 小车，只要实现这套 **20 字节 ASCII BLE GATT** 协议，一晚上就能给 Spark 装上身体。
+### 使用参考套件
 
-<p align="center">
-  <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/byob-protocol-zh.png" width="100%" alt="Bring Your Own Body：20 字节 BLE 握手、能力协商、ACK 后播报与优先急停时序图" />
-</p>
+准备一套搭载 **XIAO ESP32-S3 Plus** 的 [Seeed Studio XIAO Robot Kit](https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html)、适配的电池和手机支架。参考机身使用两台带编码器的减速电机和两个手臂舵机。
 
-| 帧格式 | 方向 | 用途 |
-| :--- | :--- | :--- |
-| `RV1` → `V\|1` | 握手 | 必选协议校验（解锁预设动作、直驱与急停） |
-| `RC` → `C\|2\|DM,TD,WV,AP,TM` | 协商 | 可选能力声明（距离移动、角度转向、挥手、自由摆臂、遥测） |
-| `A\|seq\|id` | 指令 | 预设动作（`1` 挥手、`2` 握手、`3` 张臂、`4` 复位、`5` 打招呼、`6` 转圈、`7` 跳舞） |
-| `M\|seq\|mm` / `T\|seq\|L\|R\|deg` | 指令 | 闭环位移 / 转向，每 `250 ms` 发 `P\|seq` 租约续期 |
-| `G\|seq\|l\|r\|ms` | 指令 | 双臂目标姿态（`100..2500 ms`，客户端自动换算左臂镜像角 `180 - leftDeg`） |
-| `Q` → `I\|state\|batMv\|l\|r\|imu` | 轮询 | 电量与传感遥测（运动与急停期自动暂停避让） |
-| `S\|seq` → `F\|seq\|0` | 急停 | 绕过忙锁与序号检查的最高优先急停（台架实测约 `100 ms` 确认） |
-
-👉 **[查看完整接入规范 `docs/BRING_YOUR_OWN_BODY.md`](./docs/BRING_YOUR_OWN_BODY.md)** *（含 UUID、错误码、看门狗安全规则与最小实现清单）*
-
----
-
-## 实机截图
-
-| 睡眠待机（EN） | 自我介绍与思考（ZH） | 轻点摸头互动 | 设置与音色预设 | 十字遥控与动作 |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/main-en.png" width="176" alt="英文主界面" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/intro-zh.png" width="176" alt="中文自我介绍与思考表情" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/tap-to-pet.png" width="176" alt="摸头笑眼互动" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/settings.png" width="176" alt="多语言设置与音色预设" /> | <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/remote-dpad.png" width="176" alt="方向遥控与动作网格" /> |
-
----
-
-## 下载安装
-
-前往 **[v1.1.1 Release](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)** 直接下载现成产物，无需编译：
-
-| 文件 | 说明 | 大小 |
-| :--- | :--- | :---: |
-| **[`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)** | 安卓端 APK（Android 8.0+，6 国语言，4 种语音引擎，时钟/番茄钟） | ~18 MB |
-| **[`xiao_motor_firmware.bin`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)** | ESP32-S3 参考固件（`V1+M1+M2`，防堵转满扭矩 PID，量产板型） | 683 KB |
-| **[`spark-demo.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4)** | 完整 1 分 24 秒高清有声演示视频（720×1280） | 13.0 MB |
-| **[`spark-demo-38s.mp4`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo-38s.mp4)** | 38 秒竖屏精华有声演示视频（720×1280） | 8.6 MB |
-
----
-
-## 快速开始
-
-1. **安装安卓端** —— 在任意 Android 8.0+ 手机安装 [`XIAO-Robot-Lab-v1.1.1.apk`](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk)（不连小车也能直接当桌面宠物使用）。
-2. **刷写参考固件（可选）** —— 用桌面版 Chrome / Edge 打开 **[浏览器一键刷机页](https://ayproject.github.io/XIAO-Robot-Lab/)**，插上 USB-C 约 20 秒完成烧录。
-3. **配对与配置** —— 点击右上角 **连接** 扫描 BLE 设备；点设置图标选择语言、模型（API Key 仅保存在本机 `SharedPreferences`，`allowBackup="false"`）、语音引擎和待机唤醒词。
+1. 按照[组装指南](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/)搭建底盘，从 [MakerWorld](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design) 或 [Printables](https://www.printables.com/model/1937076-xiao-robot-kit-3d-enclosure-reference-design) 下载外壳模型并打印。首次测试时固定好手机，架空车轮，留出双臂摆动空间。
+2. 用 USB-C 将开发板接到电脑，在 Chrome 或 Edge 里打开 **[网页烧录器](https://ayproject.github.io/XIAO-Robot-Lab/)**，选择开发板串口。烧录会覆盖板上固件。
+3. 在手机上点「连接」，允许蓝牙权限，选中小车。打开「动作与遥控」，点「挥手」。这一步不需要模型密钥。
 
 <details>
-<summary><strong>命令行编译、esptool 烧录与模型预设表</strong></summary>
+<summary><strong>固件文件与硬件型号</strong></summary>
 
-<br/>
+[网页烧录清单](./docs/manifest.json)包含引导程序、分区表和应用固件。[单独下载的固件](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/xiao_motor_firmware.bin)仅包含应用镜像，适用于应用分区位于 `0x10000` 的兼容布局。
 
-**源码构建安卓 APK**（Android Studio 或 JDK 17 + Gradle 8.11）：
-```bash
+参考底盘使用 GC9112 电机驱动器、LSM6DS3TR-C 惯性传感器、N20 编码器电机和 FT1190M 舵机。生产配置和 ESP-IDF 版本见[固件基线](./firmware/BASELINE.md)。
+
+</details>
+
+### 接入自己的底盘
+
+已有蓝牙小车？从 [GATT 服务和帧格式](./docs/BRING_YOUR_OWN_BODY.md)开始。收到 `RV1` 后回复 `V|1`，实现优先急停，再声明底盘实际支持的动作。使用 ESP32、Arduino 或 nRF52 时都需要适配相应固件。
+
+[查看协议图](./docs/assets/byob-protocol-zh.png) · [查看参考固件](./firmware/robot_firmware/main/)
+
+## 编译与参与开发
+
+准备 JDK 17 和 Android SDK 35，或用 Android Studio 打开项目。
+
+```sh
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.ayproject.xiaorobotphone/.MainActivity
 ```
 
-**命令行烧录固件**（应用分区 `0x10000`，SHA-256 `79D71536...965B157`）：
-```bash
-esptool.py --chip esp32s3 --port COM11 --baud 460800 write_flash 0x10000 xiao_motor_firmware.bin
-```
+在 Windows 上使用 `gradlew.bat :app:assembleDebug`。[Android CI](./.github/workflows/android-ci.yml) 也会构建同一款调试包。
 
-**常用模型预设（设置页一键切换）：**
+| 想改什么 | 从这里开始 |
+| --- | --- |
+| 表情和桌宠模式 | [表情绘制](./app/src/main/java/com/ayproject/xiaorobotphone/ui/RobotFace.kt) · [时钟与番茄钟](./app/src/main/java/com/ayproject/xiaorobotphone/ui/DeskPetViews.kt) |
+| 语言和动作 | [意图解析](./app/src/main/java/com/ayproject/xiaorobotphone/agent/PlanParser.kt) · [技能校验](./app/src/main/java/com/ayproject/xiaorobotphone/robot/SkillPlan.kt) |
+| 镜头和空间记忆 | [视觉服务](./app/src/main/java/com/ayproject/xiaorobotphone/agent/VisionService.kt) · [空间记忆](./app/src/main/java/com/ayproject/xiaorobotphone/agent/SpatialWorld.kt) |
+| 自定义底盘 | [蓝牙帧](./app/src/main/java/com/ayproject/xiaorobotphone/robot/Protocol.kt) · [电机控制](./firmware/robot_firmware/main/) |
 
-| 服务商 | Base URL | 推荐模型 |
-| :--- | :--- | :--- |
-| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| **Google Gemini** | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
-| **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
-| **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` |
-| **本地 Ollama (HTTPS)** | `https://<host>/v1` | `qwen2.5:7b` / `llama3.2-vision` — **[部署指南](./docs/OLLAMA_HTTPS.md)** |
-| **火山 Coding Plan** | *（套餐对应地址）* | `deepseek-v4.1-flash-1214` |
-| **离线规则** | *（无需填写）* | 内置解析器（挥手 / 跳舞 / 转圈 / 移动 / 急停） |
+<details>
+<summary><strong>两个在真机上遇到的问题</strong></summary>
 
-> **费用提醒**：豆包语音接口已锁定为 `openspeech.bytedance.com/api/v3/plan/...`（不使用 `ark.cn-beijing.volces.com/api/v3`），以保持在火山引擎 Coding Plan 套餐内。
+- **Spark 会接自己的话。** [火山引擎语音客户端](./app/src/main/java/com/ayproject/xiaorobotphone/agent/VolcVoiceClient.kt)在播报期间和结束后短暂抑制麦克风回声，同时缓存最近一小段声音，以便用户插话时保留开头。
+- **切换前后摄像头时，模型容易搞反左右。** [视觉服务](./app/src/main/java/com/ayproject/xiaorobotphone/agent/VisionService.kt)会在发送给模型的图片上标注方向。程序先判断画面是否变化，再绘制标尺，避免把标记变化当成物体移动。
 
 </details>
 
----
+**你会给 Spark 做个什么样的身体？** 欢迎到[讨论区](https://github.com/AYproject/XIAO-Robot-Lab/discussions)晒一张照片，写下手机和开发板型号。我们尤其想看到自制底盘，以及长时间运行时的耗电和温度实测。
 
-## 参考硬件（可选）
+[贡献指南](./CONTRIBUTING.md) · [反馈问题](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose) · [给 XIAO Robot Lab 点个 Star](https://github.com/AYproject/XIAO-Robot-Lab)
 
-<table>
-  <tr>
-    <td width="300" align="center">
-      <img src="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/xiao-robot-kit.jpg" width="270" alt="Seeed Studio XIAO Robot Kit 参考底盘" />
-    </td>
-    <td>
-      <p>本仓库固件与机构基于模块化 <strong>Seeed Studio XIAO Robot Kit</strong> 完成台架验证（任何实现上述 BLE 协议的自制底盘同样兼容）：</p>
-      <ul>
-        <li><strong>主控：</strong> XIAO ESP32-S3 Plus（双核 LX7 @ 240 MHz，8 MB PSRAM，16 MB Flash，BLE 5.0）</li>
-        <li><strong>底板：</strong> 双路 GC9112 电机驱动、4 路 PWM 舵机口、板载 <strong>LSM6DS3TR-C</strong> 六轴 IMU、2S 锂电充放、Grove 扩展口</li>
-        <li><strong>执行器：</strong> 2× N20 编码器减速电机、2× 飞特 FT1190M 金属齿轮舵机</li>
-        <li><strong>3D 外壳：</strong> <a href="https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design">MakerWorld 参考 STL/CAD 模型</a>（Seeed Studio 发布，<code>CC BY-NC-SA 4.0</code>）</li>
-        <li><strong>相关链接：</strong> <a href="./firmware/">固件源码</a> • <a href="https://ayproject.github.io/XIAO-Robot-Lab/">一键刷机页</a> • <a href="https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/">官方 Wiki</a> • <a href="https://www.seeedstudio.com/XIAO-Robot-Kit-p-7054.html">硬件页面</a></li>
-      </ul>
-    </td>
-  </tr>
-</table>
+## 致谢与许可
 
-*兼容性说明：仅依赖标准 Android SDK 接口，兼容 Android 8.0+ 设备（已在华为 Nova 7 / HarmonyOS 4.2 兼容层 API 31 实机验证）。*
-
----
-
-## 进阶文档与目录
-
-- **[自定义底盘接入指南 (`docs/BRING_YOUR_OWN_BODY.md`)](./docs/BRING_YOUR_OWN_BODY.md)** — 通过 20 字节 BLE 协议接入任意 ESP32 / Arduino / nRF52 小车
-- **[3D 打印外壳参考设计（MakerWorld）](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design)** — 免费 STL/CAD 手机支架与双臂外壳模型（`CC BY-NC-SA 4.0`）
-- **[本地 Ollama HTTPS 接入指南 (`docs/OLLAMA_HTTPS.md`)](./docs/OLLAMA_HTTPS.md)** — Tailscale Serve / Caddy（Bearer 鉴权）/ Cloudflare Tunnel
-- **[离线唤醒词 KWS 指南 (`docs/WAKE_WORD_KWS.md`)](./docs/WAKE_WORD_KWS.md)** — 按需接入 `Sherpa-ONNX Zipformer KWS`
-- **[固件基线说明 (`firmware/BASELINE.md`)](./firmware/BASELINE.md)** — 上游来源与防堵转 PID 说明
-
-## 后续规划
-
-- [x] Gradle Wrapper (`gradlew`) 与 GitHub Actions 自动构建 Debug APK
-- [x] **OpenAI**（`Whisper` + TTS）与 **ElevenLabs** 语音引擎
-- [x] 6 国语言支持（`ZH` / `EN` / `JA` / `ES` / `KO` / `DE`）
-- [x] 独立桌面宠物模式（OLED 床头时钟、25/5 番茄钟与昼夜色调）
-- [x] 24/7 待机唤醒词引擎 + **Sherpa-ONNX Zipformer KWS** 反射桥接
-- [x] 本地 Ollama HTTPS 部署文档与 **Bring Your Own Body** BLE 规范
-- [ ] 桌面常插电散热与续航优化
-- [ ] 社区自定义底盘示例（Arduino / nRF52 / 3D 打印小车）
-
-## 致谢与协议
-
-- 参考底盘：[Seeed Studio XIAO Robot Kit](https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/) • 上游 BLE 协议基线：[XIAO-Robot-Kit-Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)
-- 感谢 [@flaviomartil](https://github.com/flaviomartil)（PR #6）完善 `docs/OLLAMA_HTTPS.md`
-
-本项目基于 [Apache License 2.0](LICENSE) 开源。
+代码采用 [Apache 2.0](./LICENSE) 许可。[Seeed Studio 的 3D 外壳模型](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design)另行采用 CC BY-NC-SA 4.0 许可。固件基于 [XIAO Robot Kit Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)。感谢 [@flaviomartil](https://github.com/AYproject/XIAO-Robot-Lab/pull/6) 完善 Ollama 指南。
