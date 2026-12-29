@@ -11,7 +11,7 @@ router port forwarding required).
 
 ---
 
-> **Privacy in v1.1.1** — Using Ollama keeps model inference on your chosen host. Text-only requests can still trigger public weather or search services. Android system speech can also use the network. See [what leaves the phone](./PRIVACY.md).
+> **Privacy in v1.1.1** — Using Ollama keeps model inference on your chosen host. Text-only requests can still trigger public weather or search services. Android system speech can also use the network. In builds from main, web lookup is off by default. The switch only controls lookup requests. See [what leaves the phone](./PRIVACY.md).
 
 ## Settings Used With Every Option
 

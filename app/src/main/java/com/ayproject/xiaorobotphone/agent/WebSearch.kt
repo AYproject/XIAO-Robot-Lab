@@ -79,7 +79,7 @@ private fun fetchWeatherSummary(city: String, isEn: Boolean): String? {
             summary
         }
     } catch (e: Exception) {
-        Log.w(TAG, "weather err: ${e.message}")
+        Log.w(TAG, "weather err: ${e.javaClass.simpleName}")
         null
     }
 }
@@ -106,7 +106,7 @@ private fun fetchDuckDuckGoInstant(query: String): String? {
             null
         }
     } catch (e: Exception) {
-        Log.w(TAG, "ddg err: ${e.message}")
+        Log.w(TAG, "ddg err: ${e.javaClass.simpleName}")
         null
     }
 }
@@ -130,20 +130,25 @@ private fun fetchWikipediaSummary(query: String, isEn: Boolean): String? {
             extract.takeIf { it.isNotEmpty() }?.take(280)
         }
     } catch (e: Exception) {
-        Log.w(TAG, "wiki err: ${e.message}")
+        Log.w(TAG, "wiki err: ${e.javaClass.simpleName}")
         null
     }
 }
 
-/**
- * Zero-key, non-CAPTCHA lightweight live lookup:
- * - Weather -> wttr.in JSON API
- * - Facts / concepts -> Wikipedia REST summary + DuckDuckGo Instant Answer API
- * Fails silently and fast (<= 5s) so it never stalls conversation or adds billing.
- */
-suspend fun quickWebLookup(userText: String, isEn: Boolean, defaultCity: String = "Shenzhen"): String? =
+// Enforce opt-in before calling any provider, including for self-hosted LLMs.
+internal suspend fun webContext(
+    userText: String,
+    isEn: Boolean,
+    enabled: Boolean,
+    hasImages: Boolean,
+    lookup: suspend (String, Boolean) -> String? = { text, english -> quickWebLookup(text, english) }
+): String? {
+    if (!enabled || hasImages || !isWebSearchNeeded(userText)) return null
+    return lookup(userText, isEn)
+}
+
+private suspend fun quickWebLookup(userText: String, isEn: Boolean, defaultCity: String = "Shenzhen"): String? =
     withContext(Dispatchers.IO) {
-        if (!isWebSearchNeeded(userText)) return@withContext null
         if (isWeatherQuery(userText)) {
             val city = extractWeatherCity(userText, defaultCity)
             fetchWeatherSummary(city, isEn)?.let { return@withContext it }

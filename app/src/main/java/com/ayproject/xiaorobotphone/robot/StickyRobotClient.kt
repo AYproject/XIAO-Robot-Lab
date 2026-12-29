@@ -183,7 +183,7 @@ class StickyRobotClient(
                 disconnect("连接创建失败")
             }
         } catch (e: Exception) {
-            emitLog("connect err: ${e.message}")
+            emitLog("connect err: ${e.javaClass.simpleName}")
             disconnect("连接失败")
         }
     }
@@ -340,7 +340,7 @@ class StickyRobotClient(
             val started = try {
                 writeCharCompat(g, ch, bytes)
             } catch (e: Exception) {
-                emitLog("write exc: ${e.message}")
+                emitLog("write exc: ${e.javaClass.simpleName}")
                 false
             }
             if (!started) {
@@ -390,8 +390,15 @@ class StickyRobotClient(
     private fun receiveFrame(bytes: ByteArray, mySession: Int) {
         if (sessionId != mySession) return
         val raw = bytes.toString(Charsets.US_ASCII)
-        if (!raw.startsWith("I|")) emitLog("< $raw")
         val parsed = RobotProtocol.parseFrame(raw)
+        // A peripheral can send arbitrary text. Trace only known numeric reply fields.
+        when (parsed) {
+            is ParsedFrame.Ack -> emitLog("< K|${parsed.seq}")
+            is ParsedFrame.Finish -> emitLog("< F|${parsed.seq}|${parsed.code}")
+            is ParsedFrame.Error -> emitLog("< E|${parsed.seq}|${parsed.code}")
+            is ParsedFrame.Telemetry -> Unit
+            else -> emitLog("< ${parsed.javaClass.simpleName} bytes=${bytes.size}")
+        }
 
         if (parsed is ParsedFrame.Version && connecting) {
             replyTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
@@ -438,9 +445,7 @@ class StickyRobotClient(
             return
         }
 
-        val isTerminal = (parsed is ParsedFrame.Finish && parsed.seq == pendingSeq) ||
-            (parsed is ParsedFrame.Error && parsed.seq == pendingSeq)
-        if (!isTerminal) return
+        val outcome = terminalOutcome(parsed, pendingSeq, raw, activeIsMove, activeIsTurn) ?: return
 
         replyTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
         heartbeatRunnable?.let { mainHandler.removeCallbacks(it) }
@@ -451,7 +456,6 @@ class StickyRobotClient(
         val wasDriving = driving
         val wasMove = activeIsMove
         val wasTurn = activeIsTurn
-        val seq = pendingSeq
 
         busy = false
         stopping = false
@@ -459,30 +463,7 @@ class StickyRobotClient(
         pendingSeq = 0
         callbacks.onBusy(false, false)
 
-        val code = when (parsed) {
-            is ParsedFrame.Finish -> parsed.code
-            is ParsedFrame.Error -> parsed.code
-            else -> -1
-        }
-        val complete = parsed is ParsedFrame.Finish && code == 0
-        val state = when {
-            parsed is ParsedFrame.Error -> ActionState.REJECTED
-            code == 0 -> ActionState.COMPLETED
-            code == 1 -> ActionState.CANCELLED
-            code == 2 -> ActionState.TIMED_OUT
-            else -> ActionState.FAILED
-        }
-        val meas = if (parsed is ParsedFrame.Finish) parsed.measurement else null
-        val outcome = ActionOutcome(
-            state = state,
-            seq = seq,
-            code = code,
-            measuredMm = if (wasMove) meas else null,
-            measuredDeg = if (wasTurn) meas else null,
-            rawFrame = raw,
-            message = RobotProtocol.describeResultCode(code)
-        )
-
+        val complete = outcome.state == ActionState.COMPLETED
         when {
             wasStopping -> {
                 callbacks.onStatus(if (complete) "停车已确认" else "停车未确认")
@@ -571,7 +552,7 @@ class StickyRobotClient(
         if (!check.valid) {
             val reason = check.reason ?: "计划非法"
             postMain { callbacks.onStatus("计划校验拒绝：$reason") }
-            emitLog("! plan rejected: $reason")
+            emitLog("! plan rejected")
             return PlanExecutionReport(false, 0, steps.size, false, reason = reason, steps = emptyList())
         }
 
@@ -636,8 +617,9 @@ class StickyRobotClient(
             callbacks.onBusy(true, false)
             callbacks.onStatus(statusText)
 
+            val deadline = ReplyDeadline(mySession, seq)
             val timeout = Runnable {
-                if (sessionId == mySession && pendingSeq == seq && busy) {
+                if (deadline.isCurrent(sessionId, pendingSeq, busy)) {
                     disconnect("动作终态超时，BLE 已关闭")
                 }
             }
@@ -685,8 +667,9 @@ class StickyRobotClient(
             callbacks.onStatus("等待停车回执")
 
             // Headroom above sticky_remote.c worst-case sequential cancel (3 * 500 ms = 1500 ms).
+            val deadline = ReplyDeadline(mySession, seq)
             val timeout = Runnable {
-                if (sessionId == mySession && pendingSeq == seq) {
+                if (deadline.isCurrent(sessionId, pendingSeq, busy)) {
                     disconnect("停车未确认，BLE 已关闭")
                 }
             }
@@ -708,8 +691,9 @@ class StickyRobotClient(
             driving = true
             callbacks.onBusy(true, false)
             callbacks.onStatus("架空试转中")
+            val deadline = ReplyDeadline(mySession, seq)
             val timeout = Runnable {
-                if (sessionId == mySession && pendingSeq == seq && busy) stop()
+                if (deadline.isCurrent(sessionId, pendingSeq, busy)) stop()
             }
             replyTimeoutRunnable = timeout
             mainHandler.postDelayed(timeout, 2000)

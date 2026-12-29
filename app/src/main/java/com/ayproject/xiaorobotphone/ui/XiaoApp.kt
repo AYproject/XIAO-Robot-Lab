@@ -430,7 +430,7 @@ class XiaoController(
                     followCtrl.reset()
                     if (wasReady && reason != null && !reason.startsWith("重连前") && !reason.startsWith("已离开前台")) {
                         lastBodyOutcome = t("BLE 已断开：$reason", "BLE disconnected: $reason")
-                        appendLog("! disconnect: $reason")
+                        appendLog("! BLE disconnected")
                         if (listening) {
                             replyText = t("哎呀，小车断连了（$reason）", "Lost connection to my body.")
                             speakReply(replyText)
@@ -561,7 +561,7 @@ class XiaoController(
                 t("已切换为离线本地规则", "Offline local rules active")
             }
         }
-        appendLog("mode=${plannerMode.wire} voice=${voiceMode.wire} lang=${appLanguage.wire} spk=$ttsSpeaker")
+        appendLog("mode=${plannerMode.wire} voice=${voiceMode.wire} lang=${appLanguage.wire}")
     }
 
     fun selectLanguage(lang: AppLanguage) {
@@ -910,7 +910,7 @@ class XiaoController(
     }
 
     private suspend fun runProactiveEvent(decision: ProactiveDecision) {
-        appendLog("proactive(${decision.kind.name.lowercase()}): ${decision.reason}")
+        appendLog("proactive(${decision.kind.name.lowercase()})")
         when (decision.kind) {
             ProactiveEventKind.LOW_BATTERY -> {
                 val msg = t("电量偏低，记得帮我充电。", "Battery running low. Please charge me soon.")
@@ -1011,7 +1011,7 @@ class XiaoController(
                 followCtrl.recordTurnSuccess()
                 spatialMemory.recordTurn(direction, abs(outcome.measuredDeg ?: angleDeg.toDouble()))
             } else if (outcome.state != ActionState.CANCELLED) {
-                appendLog("! follow turn failed: ${outcome.message}")
+                appendLog("! follow turn failed: ${outcome.state}")
                 if (followCtrl.recordTurnFailure() && autoFollowEnabled) {
                     autoFollowEnabled = false
                     gentleError = true
@@ -1140,7 +1140,7 @@ class XiaoController(
                 stopScan()
                 status = t("扫描启动失败", "Failed to start scan")
                 hasError = true
-                appendLog("scan err: ${e.message}")
+                appendLog("scan err: ${e.javaClass.simpleName}")
                 return@askPermissions
             }
             val timeout = Runnable {
@@ -1181,7 +1181,7 @@ class XiaoController(
     fun disconnectRobot() = robotClient.disconnect(t("已主动断开 BLE", "BLE disconnected"))
     fun runDriveTest() { scope.launch { robotClient.driveTest() } }
 
-    fun stopRobotOnly(reason: String = "STOP") {
+    internal fun stopRobotOnly(source: StopSource) {
         val now = System.currentTimeMillis()
         if (now - lastVoiceStopAt < 900L) return
         lastVoiceStopAt = now
@@ -1208,7 +1208,7 @@ class XiaoController(
         openAiVoice.stopSpeaking()
         elevenLabsVoice.stopSpeaking()
         localTts.stop()
-        appendLog("! $reason")
+        appendLog("! STOP source=$source")
         if (ready) robotClient.stop() else status = t("已停止当前任务", "Task stopped")
     }
 
@@ -1285,14 +1285,14 @@ class XiaoController(
                     override fun onPartialText(text: String) {
                         if (voiceMode == VoiceMode.ELEVENLABS && elevenLabsVoice.isInEchoGuard()) return
                         val activeNow = robotClient.isBusy() || planning || voiceSpeaking
-                        if (isLocalStopPhrase(text) && activeNow) stopRobotOnly("STT stop: $text")
+                        if (isLocalStopPhrase(text) && activeNow) stopRobotOnly(StopSource.SYSTEM)
                     }
                     override fun onUtteranceReady(text: String) {
                         if (voiceMode == VoiceMode.ELEVENLABS && elevenLabsVoice.isInEchoGuard()) return
-                        appendLog("SysSTT: $text")
+                        appendLog(SpeechInput.SYSTEM.diagnostic(text.length))
                         if (isLocalStopPhrase(text)) {
                             voicePreparing = false
-                            stopRobotOnly("STT stop: $text")
+                            stopRobotOnly(StopSource.SYSTEM)
                             return
                         }
                         voicePreparing = true
@@ -1303,7 +1303,7 @@ class XiaoController(
                     override fun onSpeakingChange(speaking: Boolean) { voiceSpeaking = speaking }
                     override fun onStatus(text: String) { status = text }
                     override fun onError(message: String) {
-                        appendLog("SysSTT err: $message")
+                        appendLog("SysSTT error")
                         status = message
                         hasError = true
                         listening = false
@@ -1348,10 +1348,10 @@ class XiaoController(
                 val ok = openAiVoice.startLiveSession(key, openaiTtsVoice, openaiSttModel, appLanguage, object : LiveVoiceCallbacks {
                     override fun onPartialText(text: String) {}
                     override fun onUtteranceReady(text: String) {
-                        appendLog("Whisper: $text")
+                        appendLog(SpeechInput.WHISPER.diagnostic(text.length))
                         if (isLocalStopPhrase(text)) {
                             voicePreparing = false
-                            stopRobotOnly("Whisper stop: $text")
+                            stopRobotOnly(StopSource.WHISPER)
                             return
                         }
                         voicePreparing = true
@@ -1366,7 +1366,7 @@ class XiaoController(
                     }
                     override fun onStatus(text: String) { status = text }
                     override fun onError(message: String) {
-                        appendLog("OpenAIVoice err: $message")
+                        appendLog("OpenAIVoice error")
                         status = message
                         hasError = true
                     }
@@ -1402,14 +1402,14 @@ class XiaoController(
             val ok = volcVoice.startLiveSession(llmApiKey, ttsSpeaker, object : LiveVoiceCallbacks {
                 override fun onPartialText(text: String) {
                     val activeNow = robotClient.isBusy() || planning || voiceSpeaking
-                    if (isLocalStopPhrase(text) && activeNow) stopRobotOnly("ASR stop: $text")
+                    if (isLocalStopPhrase(text) && activeNow) stopRobotOnly(StopSource.VOLC)
                 }
 
                 override fun onUtteranceReady(text: String) {
-                    appendLog("VolcASR: $text")
+                    appendLog(SpeechInput.VOLC.diagnostic(text.length))
                     if (isLocalStopPhrase(text)) {
                         voicePreparing = false
-                        stopRobotOnly("ASR stop len=${text.length}")
+                        stopRobotOnly(StopSource.VOLC)
                         return
                     }
                     val now = System.currentTimeMillis()
@@ -1460,7 +1460,7 @@ class XiaoController(
                 override fun onStatus(text: String) { status = text }
 
                 override fun onError(message: String) {
-                    appendLog("VolcVoice err: $message")
+                    appendLog("VolcVoice error")
                     status = message
                     hasError = true
                 }
@@ -1531,7 +1531,7 @@ class XiaoController(
         status = t("正在环视寻找「$target」…", "Scanning for \"$target\"…")
         val intro = t("收到，我环视找找$target。", "On it, scanning for $target.")
         replyText = intro; speakReply(intro)
-        appendLog("search start: target=$target")
+        appendLog("search start targetLen=${target.length}")
 
         val canTurn = robotClient.isReady() && robotClient.getCapabilities().hasTurnDeg
         val maxPoses = if (canTurn) 6 else 1
@@ -1625,7 +1625,7 @@ class XiaoController(
         val replyInEn = isEn || isMostlyEnglish(text)
 
         if (isLocalStopPhrase(text)) {
-            stopRobotOnly("stop: $text")
+            stopRobotOnly(StopSource.LOCAL)
             lastBodyOutcome = t("已响应指令紧急停车", "Stopped on user request")
             return
         }
@@ -1851,11 +1851,11 @@ class XiaoController(
                 val msg = result.reply ?: result.error ?: t("没理解这个指令", "Didn't understand command")
                 status = result.error ?: t("校验未通过", "Rejected")
                 replyText = msg; hasError = true; lastBodyOutcome = "rejected: $msg"
-                appendLog("! rejected: $msg"); speakReply(msg, replyInEn)
+                appendLog("! plan rejected"); speakReply(msg, replyInEn)
                 return@launch
             }
             if (result.isStopIntent) {
-                stopRobotOnly("LLM stop"); return@launch
+                stopRobotOnly(StopSource.MODEL); return@launch
             }
             if (result.mood != null) llmMood = result.mood
 
@@ -1882,7 +1882,7 @@ class XiaoController(
             steps.forEachIndexed { idx, s ->
                 planRows.add(PlanRowItem("${idx + 1}. ${describeStep(s, replyInEn)}", if (executeAfterPlan && ready) t("待执行", "Queued") else t("已就绪", "Ready"), "pending"))
             }
-            appendLog("plan(${result.source}/${result.mood ?: "-"}): $planDesc")
+            appendLog("plan steps=${steps.size}")
 
             if (!executeAfterPlan) {
                 val preview = result.reply ?: t("已生成${steps.size}步计划", "Planned ${steps.size} steps")
@@ -1924,7 +1924,7 @@ class XiaoController(
             if (report.ok) {
                 val summary = summarizeExecution(report.steps, report.totalSteps, replyInEn)
                 lastBodyOutcome = "done ($planDesc)"
-                appendLog("ok: $summary")
+                appendLog("ok steps=${report.completedSteps}")
                 appendChatTurn(text, result.mood, result.reply ?: summary, steps)
                 if (!openingSpoken) {
                     replyText = result.reply ?: summary
@@ -1942,7 +1942,7 @@ class XiaoController(
             val friendly = formatFriendlyFailure(report.failedStepDesc, report.reason, replyInEn)
             replyText = friendly; status = friendly; gentleError = true; hasError = false; voicePreparing = false
             lastBodyOutcome = "failed ($techReason)"
-            appendLog("! exec failed: $techReason")
+            appendLog("! exec failed completed=${report.completedSteps} cancelled=${report.cancelled}")
             appendChatTurn(text, "sorry", friendly, emptyList())
             volcVoice.stopSpeaking(); openAiVoice.stopSpeaking(); elevenLabsVoice.stopSpeaking(); localTts.stop()
             speakReply(friendly, replyInEn)
@@ -2259,7 +2259,7 @@ fun XiaoApp(controller: XiaoController) {
                                 .border(1.5.dp, if (stopUrgent) Color(0xCCFF7468) else XiaoColors.AccentDangerRim, CircleShape)
                                 .clickable {
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    controller.stopRobotOnly("voice stop btn")
+                                    controller.stopRobotOnly(StopSource.BUTTON)
                                 },
                             contentAlignment = Alignment.Center
                         ) {

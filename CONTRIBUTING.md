@@ -36,6 +36,20 @@ $env:CMAKE_NINJA_FORCE_RESPONSE_FILE = 'ON'
 idf.py -B "$env:TEMP/spark-idf-build" -D IDF_TARGET=esp32s3 -D STICKY_ROBOT_PROFILE=production build
 ```
 
+## Check the browser installer
+
+From the repository root, run `python3 tools/check_flasher.py` (Python 3.9+). After an ESP-IDF build, point the same check at the output directory:
+
+```sh
+python3 tools/check_flasher.py --build-dir firmware/robot_firmware/build
+```
+
+[ESP-IDF CI](./.github/workflows/firmware-ci.yml) builds the production profile in the pinned Espressif image and compares the target, offsets, filenames and partition table. Build metadata can change between builds. The [published checksums](./docs/firmware/SHA256SUMS) apply to the three binary files served by Pages.
+
+When intentionally updating those files, review the hardware profile, version and offsets in [manifest.json](./docs/manifest.json) and the [flasher page](./docs/index.html). From `docs/firmware`, regenerate the list with `sha256sum bootloader.bin partition-table.bin xiao_motor_firmware.bin > SHA256SUMS`. Check the release downloads against the same files before publishing.
+
+[Android CI](./.github/workflows/android-ci.yml) runs the debug build, JVM tests and lint on pushes and pull requests to main. An empty test run fails the check. Keep credentials and captured user data out of test fixtures and reports.
+
 ## Robot changes
 
 Keep local STOP independent of cloud responses and normal action queues. Preserve Sticky V1 negotiation. Treat an acknowledgement as acceptance and wait for the terminal result before reporting success.

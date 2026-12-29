@@ -156,7 +156,7 @@ fun formatBodyStateForPrompt(bodyState: RobotBodyState, isEn: Boolean = false): 
             "- Capabilities: ${if (bodyState.capabilities.rawTokens.isNotEmpty()) bodyState.capabilities.rawTokens.joinToString(",") else "V1 presets only"}"
         )
         bodyState.telemetry?.takeIf { it.batteryMv > 0 }?.let { t ->
-            lines.add("- Telemetry: ${String.format("%.2f", t.batteryMv / 1000.0)}V, IMU ${if (t.imuReady) "ok" else "err"}")
+            lines.add("- Telemetry: ${String.format(Locale.ROOT, "%.2f", t.batteryMv / 1000.0)}V, IMU ${if (t.imuReady) "ok" else "err"}")
         }
         bodyState.lastOutcomeSummary?.takeIf { it.isNotBlank() }?.let { lines.add("- Last real outcome: ${it.trim()}") }
         when {
@@ -174,7 +174,7 @@ fun formatBodyStateForPrompt(bodyState: RobotBodyState, isEn: Boolean = false): 
         "- 固件能力：${if (bodyState.capabilities.rawTokens.isNotEmpty()) bodyState.capabilities.rawTokens.joinToString(",") else "仅V1基础预设"}"
     )
     bodyState.telemetry?.takeIf { it.batteryMv > 0 }?.let { t ->
-        val v = String.format("%.2f", t.batteryMv / 1000.0)
+        val v = String.format(Locale.ROOT, "%.2f", t.batteryMv / 1000.0)
         val lUp = if (t.leftArmServoDeg >= 0) "${180 - t.leftArmServoDeg}°" else "未上电"
         val rUp = if (t.rightArmServoDeg >= 0) "${t.rightArmServoDeg}°" else "未上电"
         lines.add("- 实时遥测：电量 ${v}V，左臂抬起 $lUp，右臂抬起 $rUp，IMU ${if (t.imuReady) "正常" else "异常"}")
@@ -327,6 +327,12 @@ fun formatFriendlyFailure(stepDesc: String?, reason: String, isEn: Boolean = fal
     }
 }
 
+// Invalid JSON values must fail validation before they can become motion commands.
+private fun JSONObject.integerParameter(key: String): Int? {
+    val value = optDouble(key)
+    return if (value.isFinite() && value == value.toInt().toDouble()) value.toInt() else null
+}
+
 fun parseModelPlanJson(rawText: String, capabilities: RobotCapabilities): PlanResult {
     val start = rawText.indexOf('{')
     val end = rawText.lastIndexOf('}')
@@ -355,25 +361,27 @@ fun parseModelPlanJson(rawText: String, capabilities: RobotCapabilities): PlanRe
         for (i in 0 until stepsArr.length()) {
             val item = stepsArr.optJSONObject(i) ?: return PlanResult(false, "llm", rawText = rawText, error = "Step ${i + 1} invalid")
             val skill = item.optString("skill", "")
+            fun invalidStep() = PlanResult(false, "llm", rawText = rawText, error = "Step ${i + 1} invalid parameters")
             when (skill) {
-                "move_forward" -> {
-                    if (!item.has("distanceMm")) return PlanResult(false, "llm", rawText = rawText, error = "Step ${i + 1} missing distanceMm")
-                    steps.add(RobotSkillStep.MoveForward(item.optDouble("distanceMm").roundToInt()))
-                }
-                "move_backward" -> {
-                    if (!item.has("distanceMm")) return PlanResult(false, "llm", rawText = rawText, error = "Step ${i + 1} missing distanceMm")
-                    steps.add(RobotSkillStep.MoveBackward(item.optDouble("distanceMm").roundToInt()))
+                "move_forward", "move_backward" -> {
+                    val distance = item.integerParameter("distanceMm") ?: return invalidStep()
+                    steps.add(if (skill == "move_forward") RobotSkillStep.MoveForward(distance)
+                              else RobotSkillStep.MoveBackward(distance))
                 }
                 "rotate" -> {
-                    val dir = item.optString("direction", "")
-                    if ((dir != "LEFT" && dir != "RIGHT") || !item.has("angleDeg"))
-                        return PlanResult(false, "llm", rawText = rawText, error = "Step ${i + 1} invalid rotate")
-                    steps.add(RobotSkillStep.Rotate(if (dir == "LEFT") TurnDirection.LEFT else TurnDirection.RIGHT, item.optDouble("angleDeg").roundToInt()))
+                    val direction = when (item.optString("direction", "")) {
+                        "LEFT" -> TurnDirection.LEFT
+                        "RIGHT" -> TurnDirection.RIGHT
+                        else -> return invalidStep()
+                    }
+                    val angle = item.integerParameter("angleDeg") ?: return invalidStep()
+                    steps.add(RobotSkillStep.Rotate(direction, angle))
                 }
                 "arm_pose" -> {
-                    if (!item.has("leftDeg") || !item.has("rightDeg") || !item.has("durationMs"))
-                        return PlanResult(false, "llm", rawText = rawText, error = "Step ${i + 1} invalid arm_pose")
-                    steps.add(RobotSkillStep.ArmPose(item.optDouble("leftDeg").roundToInt(), item.optDouble("rightDeg").roundToInt(), item.optDouble("durationMs").roundToInt()))
+                    val left = item.integerParameter("leftDeg") ?: return invalidStep()
+                    val right = item.integerParameter("rightDeg") ?: return invalidStep()
+                    val duration = item.integerParameter("durationMs") ?: return invalidStep()
+                    steps.add(RobotSkillStep.ArmPose(left, right, duration))
                 }
                 in VALID_PRESETS -> steps.add(RobotSkillStep.Preset(skill))
                 else -> return PlanResult(false, "llm", rawText = rawText, error = "Unregistered skill: $skill")
@@ -454,18 +462,22 @@ fun extractActionHintFallback(text: String, capabilities: RobotCapabilities): Li
     return if (local.ok && !local.isStopIntent) local.steps else emptyList()
 }
 
+// A greeting should still work on a telemetry-only robot, without requesting a wave.
+private fun greetingSteps(capabilities: RobotCapabilities): List<RobotSkillStep> =
+    if (capabilities.hasWave) listOf(RobotSkillStep.Preset("wave")) else emptyList()
+
 fun parseLocalCommand(input: String, capabilities: RobotCapabilities, isEn: Boolean = false): PlanResult {
     val trimmed = input.trim()
     if (trimmed.isEmpty()) return PlanResult(false, "local", error = if (isEn) "Empty command" else "指令为空")
     if (isLocalStopPhrase(trimmed)) return PlanResult(true, "local", isStopIntent = true, mood = "calm", reply = if (isEn) "Standing by." else "好的，已待命。")
     if (isIdentityQuestion(trimmed)) {
-        return PlanResult(true, "local", mood = "proud", reply = identityReply(isEn), steps = listOf(RobotSkillStep.Preset("wave")))
+        return PlanResult(true, "local", mood = "proud", reply = identityReply(isEn), steps = greetingSteps(capabilities))
     }
     if (Regex("^(你好|嗨|哈喽|早上好|下午好|晚上好|hello|hi|hey)[！!。~？?]*$", RegexOption.IGNORE_CASE).matches(trimmed)) {
         return PlanResult(
             true, "local",
             reply = if (isEn) "I'm Spark, at your service. Want me to walk, spin, or dance?" else "您好！我是 Spark，需要我走走、转圈还是跳个舞？",
-            steps = listOf(RobotSkillStep.Preset("wave"))
+            steps = greetingSteps(capabilities)
         )
     }
     val clauses = trimmed.split(Regex("[，,。；;、\\n]|(?:然后)|(?:再)|(?:接着)|(?:最后)|(?:\\bthen\\b)|(?:\\band\\b)", RegexOption.IGNORE_CASE))

@@ -4,6 +4,8 @@
 
 This guide describes the [v1.1.1 Android download](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1). It is a **debuggable build signed with an Android debug certificate**. Check the release notes for your version before relying on a particular behavior.
 
+> **Source builds from main** — Web lookup is opt-in and off by default. With it off, the lookup path skips all three search providers, including when you use Ollama. This setting does not disable system speech or model requests. Speech diagnostics record the input source and length. Keep redacting logs. These changes are **not included in the v1.1.1 APK**.
+
 For a first test without a provider account, tap Spark's face or try the clock with the camera and voice features off. Select **Offline Rules** to parse basic commands locally. Speech, wake words, vision and web requests have separate data paths.
 
 | Feature | What happens in v1.1.1 |
@@ -31,6 +33,8 @@ Implementation references for this download include the [model gateway](https://
 [快速上手](../README_ZH.md#start) · [私下报告安全问题](../SECURITY.md)
 
 本文对应 [v1.1.1 安卓安装包](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)。该版本使用 Android 调试证书签名，允许调试。使用其他版本时请核对相应发布说明。
+
+> **从 main 编译的版本**已增加联网检索开关，默认关闭。关闭时不会通过该检索路径请求下方三个外部服务，自建 Ollama 也一样。该开关不控制系统语音或模型请求。语音诊断只记录来源和长度，分享日志前仍需脱敏。**v1.1.1 下载包不含这些修改。**
 
 首次体验可以关闭语音和相机，摸摸 Spark 的脸，或使用时钟。选择「离线规则」后，基础指令在本机解析。语音识别、待机唤醒、视觉问答和联网检索各有独立的数据流。
 

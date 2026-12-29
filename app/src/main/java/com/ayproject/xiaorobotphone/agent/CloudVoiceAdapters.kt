@@ -68,7 +68,7 @@ class LoudspeakerMp3Player(private val context: Context) {
                 audioManager.mode = AudioManager.MODE_NORMAL
             }
         } catch (e: Exception) {
-            Log.w(tag, "ensureMediaRoute err: ${e.message}")
+            Log.w(tag, "ensureMediaRoute err: ${e.javaClass.simpleName}")
         }
     }
 
@@ -127,7 +127,7 @@ class LoudspeakerMp3Player(private val context: Context) {
                 false
             }
         } catch (e: Exception) {
-            Log.e(tag, "playMp3 err: ${e.message}")
+            Log.e(tag, "playMp3 err: ${e.javaClass.simpleName}")
             if (epoch == playEpoch.get()) {
                 speaking = false
                 echoMuteUntilMs = System.currentTimeMillis() + 300L
@@ -307,7 +307,7 @@ class OpenAiVoiceClient(private val context: Context) {
             mainHandler.post { cb.onStatus(stringsFor(lang).listeningStatus) }
             true
         } catch (e: Exception) {
-            Log.e(tag, "start err: ${e.message}")
+            Log.e(tag, "start err: ${e.javaClass.simpleName}")
             stopLiveSession()
             cb.onError("OpenAI voice start failed: ${e.message}")
             false
@@ -341,7 +341,7 @@ class OpenAiVoiceClient(private val context: Context) {
                 }
             }
         } catch (e: Exception) {
-            Log.w(tag, "whisper err: ${e.message}")
+            Log.w(tag, "whisper err: ${e.javaClass.simpleName}")
         }
     }
 
@@ -377,7 +377,7 @@ class OpenAiVoiceClient(private val context: Context) {
                     if (player.playMp3Bytes(bytes, epoch)) TtsResult.OK else TtsResult.CANCELLED
                 }
             } catch (e: Exception) {
-                Log.w(tag, "tts err: ${e.message}")
+                Log.w(tag, "tts err: ${e.javaClass.simpleName}")
                 TtsResult.ERROR
             }
         }
@@ -461,7 +461,7 @@ class ElevenLabsVoiceClient(private val context: Context) {
                     if (player.playMp3Bytes(bytes, epoch)) TtsResult.OK else TtsResult.CANCELLED
                 }
             } catch (e: Exception) {
-                Log.w(tag, "11Labs err: ${e.message}")
+                Log.w(tag, "11Labs err: ${e.javaClass.simpleName}")
                 TtsResult.ERROR
             }
         }

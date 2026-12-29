@@ -126,7 +126,7 @@ class VolcVoiceClient(private val context: Context) {
                 Log.i(tag, "forced AudioManager.MODE_NORMAL (media loudspeaker)")
             }
         } catch (e: Exception) {
-            Log.w(tag, "ensureMediaLoudspeakerRoute err: ${e.message}")
+            Log.w(tag, "ensureMediaLoudspeakerRoute err: ${e.javaClass.simpleName}")
         }
     }
 
@@ -186,7 +186,7 @@ class VolcVoiceClient(private val context: Context) {
             postMain { cb.onStatus("我在听") }
             true
         } catch (e: Exception) {
-            Log.e(tag, "startLiveSession failed: ${e.message}")
+            Log.e(tag, "startLiveSession failed: ${e.javaClass.simpleName}")
             stopLiveSession()
             cb.onError("实时语音启动失败 (${e.message})")
             false
@@ -420,7 +420,7 @@ class VolcVoiceClient(private val context: Context) {
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (myEpoch != asrEpoch.get()) return
-                Log.w(tag, "Volc ASR WS fail: ${t.message}")
+                Log.w(tag, "Volc ASR WS fail: ${t.javaClass.simpleName}")
                 asrReady = false
                 asrConnected = false
                 if (active) scheduleAsrReconnect(600)
@@ -459,7 +459,7 @@ class VolcVoiceClient(private val context: Context) {
                 it.play()
             }
         } catch (e: Exception) {
-            Log.e(tag, "AudioTrack start fail: ${e.message}")
+            Log.e(tag, "AudioTrack start fail: ${e.javaClass.simpleName}")
             return@withContext if (myEpoch != ttsEpoch.get()) TtsResult.CANCELLED else TtsResult.ERROR
         }
 
@@ -491,7 +491,7 @@ class VolcVoiceClient(private val context: Context) {
                     val line = reader.readLine() ?: break
                     val chunk = VolcSpeechProtocol.parseTtsLine(line) ?: continue
                     if (chunk.code != 0 && chunk.code != 20000000) {
-                        Log.w(tag, "TTS chunk code=${chunk.code} msg=${chunk.message}")
+                        Log.w(tag, "TTS chunk code=${chunk.code}")
                         continue
                     }
                     if (chunk.audioBase64.isNotEmpty() && myEpoch == ttsEpoch.get()) {
@@ -520,7 +520,7 @@ class VolcVoiceClient(private val context: Context) {
         } catch (e: Exception) {
             if (myEpoch != ttsEpoch.get()) TtsResult.CANCELLED
             else {
-                Log.e(tag, "Volc TTS err: ${e.message}")
+                Log.e(tag, "Volc TTS err: ${e.javaClass.simpleName}")
                 TtsResult.ERROR
             }
         } finally {

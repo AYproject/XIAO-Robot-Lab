@@ -49,7 +49,7 @@ Sequence numbers (`seq`) cycle from `1..65535` (skipping `0`).
 
 The reference firmware accepts distances up to 2,000 mm and turns up to 360°. The [Android skill validator](../app/src/main/java/com/ayproject/xiaorobotphone/robot/SkillPlan.kt) limits plans to eight steps, moves to 50–1,000 mm per step and turns to 5–180° per step. Use the tighter limits when writing example plans.
 
-**v1.1.1 compatibility note.** The app can still request presets such as wave when a V2 response omits `WV`. Check supported IDs on the chassis and reject unsupported actions with `E|seq|5` before starting any motion. Keep V1 fallback separate from explicit V2 capabilities.
+**v1.1.1 compatibility note.** The app can still request presets such as wave when a V2 response omits `WV`. Check supported IDs on the chassis and reject unsupported actions with `E|seq|5` before starting any motion. On main, the validator rejects presets when an explicit capability list omits `WV`. A V1-only response still permits legacy presets.
 
 ### Responses (Chassis → App via Notify)
 - `K|seq` — command **accepted**. Wait for the terminal response to determine the outcome.

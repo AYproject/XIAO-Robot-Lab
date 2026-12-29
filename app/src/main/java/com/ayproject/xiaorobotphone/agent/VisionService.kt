@@ -172,7 +172,7 @@ class VisionService(private val context: Context) {
                 Log.i(tag, "CameraX bound facing=$facing preview=${targetView != null}")
             } catch (e: Exception) {
                 cameraOpen = false
-                Log.e(tag, "bindCamera($facing) failed: ${e.message}")
+                Log.e(tag, "bindCamera($facing) failed: ${e.javaClass.simpleName}")
             }
         }, ContextCompat.getMainExecutor(context))
     }
@@ -221,7 +221,7 @@ class VisionService(private val context: Context) {
                 pushLiveBufferFrame(upright, facing, now)
             }
         } catch (e: Exception) {
-            Log.w(tag, "handleFrame err: ${e.message}")
+            Log.w(tag, "handleFrame err: ${e.javaClass.simpleName}")
         } finally {
             proxy.close()
         }
@@ -347,7 +347,7 @@ class VisionService(private val context: Context) {
             mutable.recycle()
             out.toByteArray()
         } catch (e: Exception) {
-            Log.w(tag, "encodeJpeg err: ${e.message}")
+            Log.w(tag, "encodeJpeg err: ${e.javaClass.simpleName}")
             null
         }
     }

@@ -15,6 +15,8 @@ The download does not include a Sherpa-ONNX AAR or keyword model. Local keyword 
 > **Compatibility note for v1.1.1**
 > The [v1.1.1 bridge](https://github.com/AYproject/XIAO-Robot-Lab/blob/v1.1.1/app/src/main/java/com/ayproject/xiaorobotphone/agent/OfflineWakeWordEngine.kt#L126-L134) looks up a zero-argument `createStream()`. The standard [Sherpa-ONNX 2.0.4 Android AAR](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4) exposes `createStream(String)`. Adding that AAR and a model alone will not activate this path. Initialization can fall back to system recognition even if the engine label shows Sherpa.
 
+The bridge on main now tries the string overload first, supports the older no-argument form and tracks the selected backend after startup. A working model and device check are still required.
+
 For a custom build, first verify the actual method signatures against your chosen AAR and the [bridge in your checkout](../app/src/main/java/com/ayproject/xiaorobotphone/agent/OfflineWakeWordEngine.kt). Record the library version and model used. The following paths describe the v1.1.1 bridge.
 
 1. Place the Android library at `app/libs/sherpa-onnx.aar` and add `implementation(files("libs/sherpa-onnx.aar"))` under `dependencies` in `app/build.gradle.kts`.

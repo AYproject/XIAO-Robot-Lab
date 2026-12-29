@@ -123,7 +123,7 @@ suspend fun planWithOpenAiGateway(
     }
 
     val imgs = imageDataUrls.filter { it.isNotEmpty() }
-    val webSnippet = if (imgs.isEmpty() && config.webSearchEnabled) quickWebLookup(userText, isEn) else null
+    val webSnippet = webContext(userText, isEn, enabled = config.webSearchEnabled, hasImages = imgs.isNotEmpty())
     val enrichedUserText = if (!webSnippet.isNullOrBlank()) {
         val lead = if (isEn) "[Live web reference]" else "【实时联网参考】"
         "$lead\n$webSnippet\n\n${userText.trim()}"
@@ -159,7 +159,7 @@ suspend fun planWithOpenAiGateway(
         put("messages", messages)
     }
 
-    Log.i(TAG, "req model=$model images=${imgs.size} imgChars=${imgs.sumOf { it.length }} turns=${recent.size}")
+    Log.i(TAG, "req images=${imgs.size} imgChars=${imgs.sumOf { it.length }} turns=${recent.size}")
 
     fun post(payload: JSONObject): Pair<Int, String> {
         val req = Request.Builder()
@@ -240,7 +240,7 @@ suspend fun askVisionJson(
         put("response_format", JSONObject().put("type", "json_object"))
         put("messages", messages)
     }
-    Log.i(TAG, "tag=$tag req model=${config.model.trim()} imgChars=${imageDataUrl.length}")
+    Log.i(TAG, "tag=$tag req imgChars=${imageDataUrl.length}")
 
     fun post(payload: JSONObject): Pair<Int, String> {
         val req = Request.Builder()

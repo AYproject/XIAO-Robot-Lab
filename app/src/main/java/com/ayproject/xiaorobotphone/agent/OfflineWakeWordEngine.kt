@@ -79,7 +79,7 @@ class OfflineWakeWordEngine(private val context: Context) {
             override fun onSpeakingChange(speaking: Boolean) {}
             override fun onStatus(text: String) {}
             override fun onError(message: String) {
-                Log.d(tag, "standby STT err: $message")
+                Log.d(tag, "standby STT error")
             }
         })
         if (ok) {
@@ -198,7 +198,7 @@ class OfflineWakeWordEngine(private val context: Context) {
             t.start()
             true
         } catch (e: Throwable) {
-            Log.w(tag, "Sherpa-ONNX unavailable/failed, falling back: ${e.message}")
+            Log.w(tag, "Sherpa-ONNX unavailable/failed, falling back: ${e.javaClass.simpleName}")
             stop()
             false
         }
