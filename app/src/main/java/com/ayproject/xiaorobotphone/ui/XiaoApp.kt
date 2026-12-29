@@ -34,6 +34,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -119,6 +122,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -676,6 +680,7 @@ class XiaoController(
         planEpoch++
         remoteEpoch++
         activeRemoteTag = null
+        robotClient.stopContinuousDrive()
         planning = false
         searchingTarget = ""
         autoFollowEnabled = false
@@ -778,7 +783,24 @@ class XiaoController(
     }
 
     fun canUseDpad(): Boolean = ready && caps.hasDistanceMove && caps.hasTurnDeg
+    fun canHoldDrive(): Boolean = ready
     fun canUsePresets(): Boolean = ready && caps.hasWave
+
+    fun startHoldDrive(left: Int, right: Int, tag: String) {
+        if (!ready) return
+        remoteEpoch++
+        planEpoch++
+        activeRemoteTag = tag
+        activeWave = false
+        activeDance = false
+        lastUserInteractionAtMs = System.currentTimeMillis()
+        robotClient.startContinuousDrive(left, right)
+    }
+
+    fun stopHoldDrive() {
+        activeRemoteTag = null
+        robotClient.stopContinuousDrive()
+    }
     fun isStopUrgent(): Boolean = ready && (busy || planning)
 
     private fun appendChatTurn(userText: String, mood: String?, reply: String, steps: List<RobotSkillStep>) {
@@ -1188,6 +1210,7 @@ class XiaoController(
         planEpoch++
         remoteEpoch++
         activeRemoteTag = null
+        robotClient.cancelPendingDrive()
         planning = false
         searchingTarget = ""
         autoFollowEnabled = false
@@ -1216,6 +1239,7 @@ class XiaoController(
         planEpoch++
         remoteEpoch++
         activeRemoteTag = null
+        robotClient.cancelPendingDrive()
         planning = false
         searchingTarget = ""
         autoFollowEnabled = false
@@ -2722,18 +2746,31 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                     DarkInputField("API KEY", controller.llmApiKey, "sk-...", password = true) { controller.llmApiKey = it }
                 }
             } else {
-                // Smooth fluid D-Pad (NEVER greys out while busy — preempts cleanly!)
+                // Linear hold-to-drive D-Pad (press & hold = move continuously, release/cancel = immediate STOP)
                 SettingsCard(s.secRemote, Icons.Rounded.MyLocation, XiaoColors.AccentLive) {
-                    val canMove = controller.canUseDpad()
+                    DisposableEffect(Unit) {
+                        onDispose { controller.stopHoldDrive() }
+                    }
+                    val canDrive = controller.canHoldDrive()
                     val activeTag = controller.activeRemoteTag
                     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DpadButton(Icons.Rounded.ArrowUpward, "Forward", canMove, activeTag == "fwd") {
-                            controller.runDirectStep(RobotSkillStep.MoveForward(200), "fwd")
-                        }
+                        DpadButton(
+                            icon = Icons.Rounded.ArrowUpward,
+                            label = "Forward",
+                            enabled = canDrive,
+                            active = activeTag == "fwd",
+                            onPressStart = { controller.startHoldDrive(75, 75, "fwd") },
+                            onPressEnd = { controller.stopHoldDrive() }
+                        )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            DpadButton(Icons.AutoMirrored.Rounded.ArrowBack, "Left", canMove, activeTag == "left") {
-                                controller.runDirectStep(RobotSkillStep.Rotate(TurnDirection.LEFT, 45), "left")
-                            }
+                            DpadButton(
+                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                label = "Left",
+                                enabled = canDrive,
+                                active = activeTag == "left",
+                                onPressStart = { controller.startHoldDrive(-68, 68, "left") },
+                                onPressEnd = { controller.stopHoldDrive() }
+                            )
                             Box(
                                 modifier = Modifier.size(58.dp).clip(CircleShape).background(XiaoColors.AccentDangerGlass)
                                     .border(1.2.dp, XiaoColors.AccentDangerRim, CircleShape)
@@ -2742,13 +2779,23 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                             ) {
                                 Icon(Icons.Rounded.Stop, contentDescription = "Stop", tint = XiaoColors.AccentDangerSoft, modifier = Modifier.size(24.dp))
                             }
-                            DpadButton(Icons.AutoMirrored.Rounded.ArrowForward, "Right", canMove, activeTag == "right") {
-                                controller.runDirectStep(RobotSkillStep.Rotate(TurnDirection.RIGHT, 45), "right")
-                            }
+                            DpadButton(
+                                icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                                label = "Right",
+                                enabled = canDrive,
+                                active = activeTag == "right",
+                                onPressStart = { controller.startHoldDrive(68, -68, "right") },
+                                onPressEnd = { controller.stopHoldDrive() }
+                            )
                         }
-                        DpadButton(Icons.Rounded.ArrowDownward, "Back", canMove, activeTag == "back") {
-                            controller.runDirectStep(RobotSkillStep.MoveBackward(200), "back")
-                        }
+                        DpadButton(
+                            icon = Icons.Rounded.ArrowDownward,
+                            label = "Back",
+                            enabled = canDrive,
+                            active = activeTag == "back",
+                            onPressStart = { controller.startHoldDrive(-75, -75, "back") },
+                            onPressEnd = { controller.stopHoldDrive() }
+                        )
                     }
                 }
 
@@ -2902,25 +2949,50 @@ private fun DarkSwitch(checked: Boolean, accent: Color, enabled: Boolean, onChec
 }
 
 @Composable
-private fun DpadButton(icon: ImageVector, label: String, enabled: Boolean, active: Boolean, onClick: () -> Unit) {
+private fun DpadButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    active: Boolean,
+    onPressStart: () -> Unit,
+    onPressEnd: () -> Unit
+) {
     val haptics = LocalHapticFeedback.current
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.91f else 1f, spring(stiffness = 700f), label = "dpad_s")
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(if (pressed || active) 0.91f else 1f, spring(stiffness = 700f), label = "dpad_s")
+    DisposableEffect(enabled) {
+        onDispose {
+            if (pressed) {
+                pressed = false
+                onPressEnd()
+            }
+        }
+    }
     Box(
         modifier = Modifier
             .size(width = 78.dp, height = 54.dp)
             .scale(scale)
             .clip(RoundedCornerShape(16.dp))
-            .background(when { active -> XiaoColors.AccentLiveGlass; pressed -> XiaoColors.AccentCloudGlass; enabled -> XiaoColors.CardElevated; else -> XiaoColors.GlassDark })
-            .border(1.2.dp, when { active -> XiaoColors.AccentLiveRim; pressed -> XiaoColors.AccentCloudRim; enabled -> XiaoColors.GlassRimTop; else -> XiaoColors.GlassRimSoft }, RoundedCornerShape(16.dp))
-            .clickable(interactionSource = interaction, indication = null, enabled = enabled) {
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onClick()
+            .background(when { active || pressed -> XiaoColors.AccentLiveGlass; enabled -> XiaoColors.CardElevated; else -> XiaoColors.GlassDark })
+            .border(1.2.dp, when { active || pressed -> XiaoColors.AccentLiveRim; enabled -> XiaoColors.GlassRimTop; else -> XiaoColors.GlassRimSoft }, RoundedCornerShape(16.dp))
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    pressed = true
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onPressStart()
+                    try {
+                        waitForUpOrCancellation()
+                    } finally {
+                        pressed = false
+                        onPressEnd()
+                    }
+                }
             },
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = label, tint = when { active -> XiaoColors.AccentLive; enabled -> XiaoColors.TextPrimary; else -> XiaoColors.TextMuted }, modifier = Modifier.size(23.dp))
+        Icon(icon, contentDescription = label, tint = when { active || pressed -> XiaoColors.AccentLive; enabled -> XiaoColors.TextPrimary; else -> XiaoColors.TextMuted }, modifier = Modifier.size(23.dp))
     }
 }
 

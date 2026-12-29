@@ -105,6 +105,8 @@ class StickyRobotClient(
     @Volatile private var busy = false
     @Volatile private var stopping = false
     @Volatile private var driving = false
+    @Volatile private var driveEpoch = 0
+    @Volatile private var pendingDrive: Pair<Int, Int>? = null
     @Volatile private var planCancelled = false
     @Volatile private var capabilities: RobotCapabilities = RobotProtocol.v1FallbackCapabilities()
     @Volatile private var lastTelemetry: RobotTelemetry? = null
@@ -467,9 +469,20 @@ class StickyRobotClient(
         when {
             wasStopping -> {
                 callbacks.onStatus(if (complete) "停车已确认" else "停车未确认")
-                if (!complete) disconnect("停车未确认，BLE 已关闭")
+                if (!complete) {
+                    pendingDrive = null
+                    disconnect("停车未确认，BLE 已关闭")
+                    return
+                }
+                val queued = pendingDrive
+                pendingDrive = null
+                if (queued != null && ready) {
+                    resolvePending(outcome)
+                    startContinuousDrive(queued.first, queued.second)
+                    return
+                }
             }
-            wasDriving -> callbacks.onStatus("试转结束 · $raw")
+            wasDriving -> callbacks.onStatus("遥控结束")
             wasMove && outcome.measuredMm != null ->
                 callbacks.onStatus("移动${outcome.message} · 实测 ${outcome.measuredMm} mm")
             wasTurn && outcome.measuredDeg != null ->
@@ -705,8 +718,79 @@ class StickyRobotClient(
         }
     }
 
+    fun startContinuousDrive(left: Int, right: Int) {
+        val l = left.coerceIn(-90, 90)
+        val r = right.coerceIn(-90, 90)
+        if (l == 0 && r == 0) {
+            stopContinuousDrive()
+            return
+        }
+        if (!ready) return
+        val mySession = sessionId
+        val myEpoch = ++driveEpoch
+        postMain {
+            if (sessionId != mySession || driveEpoch != myEpoch || !ready) return@postMain
+            if (busy || stopping) {
+                pendingDrive = l to r
+                if (!stopping) stop()
+                return@postMain
+            }
+            pendingDrive = null
+            val seq = RobotProtocol.nextSequence(sequence)
+            sequence = seq
+            pendingSeq = seq
+            busy = true
+            stopping = false
+            driving = true
+            callbacks.onBusy(true, false)
+            callbacks.onStatus("连续遥控中")
+
+            // Safety cap (15 s max per continuous press) in case UI misses release.
+            val deadline = ReplyDeadline(mySession, seq)
+            val timeout = Runnable {
+                if (deadline.isCurrent(sessionId, pendingSeq, busy) && driveEpoch == myEpoch) {
+                    stopContinuousDrive()
+                }
+            }
+            replyTimeoutRunnable = timeout
+            mainHandler.postDelayed(timeout, 15_000L)
+
+            fun sendPulse() {
+                if (sessionId != mySession || driveEpoch != myEpoch || pendingSeq != seq || !busy || !driving || stopping) return
+                // Avoid stacking duplicate drive heartbeats if BLE write latency spikes.
+                val hasQueuedDrive = writeQueue.any { it.expectedSeq == seq && it.frame.startsWith("D|") }
+                if (!hasQueuedDrive) {
+                    enqueueWrite(RobotProtocol.buildDriveFrame(seq, l, r), seq, mySession, silent = true)
+                }
+                val next = Runnable { sendPulse() }
+                heartbeatRunnable = next
+                mainHandler.postDelayed(next, RobotProtocol.DRIVE_HEARTBEAT_MS)
+            }
+            sendPulse()
+        }
+    }
+
+    fun cancelPendingDrive() {
+        driveEpoch += 1
+        pendingDrive = null
+    }
+
+    fun stopContinuousDrive() {
+        driveEpoch += 1
+        pendingDrive = null
+        postMain {
+            heartbeatRunnable?.let { mainHandler.removeCallbacks(it) }
+            heartbeatRunnable = null
+            if (driving && ready) {
+                stop()
+            }
+        }
+    }
+
     fun disconnect(message: String) {
         planCancelled = true
+        driveEpoch += 1
+        pendingDrive = null
         sessionId += 1
         val g = gatt
         gatt = null
