@@ -30,6 +30,7 @@
   <a href="#architecture">工作原理</a> ·
   <a href="#hardware">组装小车</a> ·
   <a href="./docs/BRING_YOUR_OWN_BODY.md">蓝牙协议</a> ·
+  <a href="./docs/PRIVACY.md#zh">隐私</a> ·
   <a href="#contact">联系</a>
 </p>
 
@@ -48,6 +49,8 @@
 ## 先用一台手机试试
 
 **找一台 Android 8.0 或更新版本的手机。** 第一次打开 Spark，可以先跳过蓝牙连接和模型配置。
+
+> **v1.1.1 是可调试的开发版**，使用 Android 调试证书签名。换签后可能无法覆盖安装。使用语音、相机或模型前，请先看[数据与隐私说明](./docs/PRIVACY.md#zh)。
 
 1. 在手机上[下载 APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk) 并安装。[发布页](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1)提供了安装包的 SHA-256 校验值。
 2. 打开 **XIAO Robot Lab**，轻轻摸一下屏幕上的脸，看看 Spark 的眼睛有什么变化。
@@ -75,7 +78,7 @@
 
 应用内置 OpenAI、Gemini、Groq 和 DeepSeek 预设，也支持兼容 OpenAI 接口的 HTTPS 服务和火山引擎 Coding Plan。具体的模型名与服务地址见[设置页源码](./app/src/main/java/com/ayproject/xiaorobotphone/ui/XiaoApp.kt)。
 
-语音可选安卓系统语音、OpenAI 语音、ElevenLabs 语音合成或火山引擎语音。云端语音服务会远程处理音频或文字。想在手机上检测唤醒词，可参考 [Sherpa-ONNX 接入指南](./docs/WAKE_WORD_KWS.md)。
+语音可选安卓系统语音、OpenAI 语音、ElevenLabs 语音合成或火山引擎语音。云端语音服务会远程处理音频或文字。v1.1.1 的待机唤醒需要 App 在前台，系统识别可能联网。详见[唤醒词与 Sherpa-ONNX 兼容性](./docs/WAKE_WORD_KWS.md)。
 
 <p align="center">
   <img src="./docs/images/main-en.png" width="27%" alt="睡眠表情">&nbsp;&nbsp;
@@ -153,7 +156,7 @@ Android      ←  ESP32-S3    F|7|0    执行成功
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-在 Windows 上使用 `gradlew.bat :app:assembleDebug`。[Android CI](./.github/workflows/android-ci.yml) 也会构建同一款调试包。
+在 Windows 上使用 `gradlew.bat :app:assembleDebug`。[Android CI](./.github/workflows/android-ci.yml) 也会编译调试版。若手机已有其他签名的版本，覆盖安装可能失败。卸载会清除本地设置。
 
 | 想改什么 | 从这里开始 |
 | --- | --- |
@@ -177,6 +180,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 **你给 Spark 做了什么样的身体？** 欢迎在[讨论区](https://github.com/AYproject/XIAO-Robot-Lab/discussions)晒图，或在 X 上提及 [AtomDev89（@TaylorCoXUY64M）](https://x.com/TaylorCoXUY64M)。记得带上手机和开发板型号。我们也想看看你的自制底盘，以及长时间运行时的耗电和温度实测。
 
 - **项目合作或私下交流** · 给 AtomDev89 发邮件到 [yangdev89@gmail.com](mailto:yangdev89@gmail.com)。
+- **安全与隐私** · 失控、急停失效或数据暴露请[私下报告](./SECURITY.md)。公开反馈前请移除敏感信息。
 - **反馈问题或建议功能** · [提交 Issue](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose)。遇到故障时，请附上手机型号、安卓版本和复现步骤。
 - **贡献代码或文档** · 阅读[贡献指南](./CONTRIBUTING.md)，然后[提交 PR](https://github.com/AYproject/XIAO-Robot-Lab/compare)。
 

@@ -1,35 +1,49 @@
 name: Bug Report
-description: Report a bug with XIAO Robot Lab or the ESP32-S3 robot firmware
+description: Report a reproducible problem with Spark, the robot or the web flasher
 title: "[Bug]: "
-labels: [ bug ]
+labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. For unsafe motion, a failed stop, or a security or privacy concern, [contact the maintainer privately](https://github.com/AYproject/XIAO-Robot-Lab/security/policy).
+        请勿公开提交密钥、未脱敏的日志、录音或照片。涉及安全或隐私时，请使用上方的私下报告渠道。
+  - type: input
+    id: version
+    attributes:
+      label: App version, release tag or commit
+      placeholder: "e.g. v1.1.1 APK, source build at a commit, or web flasher only"
+    validations:
+      required: true
   - type: input
     id: device
     attributes:
-      label: Phone model & Android version
-      placeholder: "e.g., Pixel 7 (Android 14) / Huawei Nova 7 (HarmonyOS 4.2, API 31)"
+      label: Phone and Android version, or computer and browser for flashing
+      placeholder: "e.g. Pixel 7 with Android 14, or Windows 11 with Chrome"
     validations:
       required: true
   - type: input
     id: firmware
     attributes:
-      label: Robot firmware version
-      placeholder: "e.g., v1.0.0 xiao_motor_firmware.bin / custom build"
+      label: Board and firmware, if connected
+      placeholder: "e.g. XIAO ESP32-S3 Plus, web flasher v1.1.1, firmware 1.0"
   - type: input
     id: provider
     attributes:
-      label: LLM / Voice provider
-      placeholder: "e.g., OpenAI gpt-4o-mini + System TTS / DeepSeek + Seed 2.0"
+      label: Model and speech providers, if relevant
+      placeholder: "e.g. Offline Rules + System speech, or Ollama + System speech"
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      description: What happened and what did you expect?
+      description: Include your starting mode, what you tried, what you expected and what happened.
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Logs (optional)
+      label: Redacted diagnostics (optional)
       render: shell
-      description: Paste any relevant logcat output (`adb logcat -s XiaoBle XiaoVolcVoice XiaoLLM`) or BLE console lines.
+      description: |
+        For BLE, inspect `adb logcat -s XiaoRobotBle` locally. For speech or model issues, share only the error code and provider.
+        Remove tokens, headers, URLs, Bluetooth addresses, names, transcripts and model replies. Never paste full logcat output.

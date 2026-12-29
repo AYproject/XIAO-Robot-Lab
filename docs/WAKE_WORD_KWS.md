@@ -1,43 +1,26 @@
-# Offline 24/7 Wake-Word Engine (`Sherpa-ONNX Zipformer KWS` + Standby Mode)
+# How Spark listens for its name
 
-XIAO Robot Lab keeps its prebuilt APK lean (~18 MB) while supporting two wake-word modes before you tap the Call button:
+## Using the Android download
 
-1. **Built-in Standby Wake Word (works out of the box, zero extra downloads)**
-   - Toggle **Settings → Perception & Companion → Standby Wake Word ("Spark")**.
-   - Reuses Android's built-in `SpeechRecognizer` in a low-overhead loop when no call is active.
-   - Recognizes `"Spark"`, `"Hey Spark"`, `"火种"`, `"スパーク"`, `"스파크"`, `"Chispa"`, `"Funke"` and wakes Spark automatically.
-   - Automatically releases the microphone the moment a live voice call starts, and resumes when you hang up.
+In [v1.1.1](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1), open **Settings → Perception & Companion → Standby Wake Word**. Allow microphone access, keep Spark in the foreground with no active call and say “Hey Spark”. Standby listening pauses when the app leaves the foreground or starts a call.
 
-2. **Optional True Offline `Sherpa-ONNX` Zipformer KWS (100% on-device, zero network)**
-   - `OfflineWakeWordEngine.kt` includes a **reflection-guarded bridge** for `com.k2fsa.sherpa.onnx.KeywordSpotter`.
-   - The default APK does **not** bundle native `.so` libraries or ONNX model files to keep the download small.
-   - Once you add the official `sherpa-onnx` AAR + Zipformer KWS model below and rebuild, the app automatically switches to **Sherpa-ONNX KWS** with zero code changes.
+The APK uses Android's [SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer). Availability, supported languages and network use depend on your installed recognition service. Even with **Offline Rules** selected, recognition can send audio off the phone. [What leaves the phone?](./PRIVACY.md)
 
----
+If Spark does not respond, first check microphone permission and whether ordinary system speech recognition works in the selected language. Check foreground listening before trying a custom build.
 
-## Enable `Sherpa-ONNX` Zipformer KWS
+## Optional Sherpa-ONNX integration for developers
 
-### 1. Download the official Android AAR
+The download does not include a Sherpa-ONNX AAR or keyword model. Local keyword spotting covers the wake phrase. Recognition and planning after wake-up still depend on the configured services.
 
-Download the latest `sherpa-onnx-*.aar` release from the official repo:
-- <https://github.com/k2fsa/sherpa-onnx/releases>
+> **Compatibility note for v1.1.1**
+> The [v1.1.1 bridge](https://github.com/AYproject/XIAO-Robot-Lab/blob/v1.1.1/app/src/main/java/com/ayproject/xiaorobotphone/agent/OfflineWakeWordEngine.kt#L126-L134) looks up a zero-argument `createStream()`. The standard [Sherpa-ONNX 2.0.4 Android AAR](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4) exposes `createStream(String)`. Adding that AAR and a model alone will not activate this path. Initialization can fall back to system recognition even if the engine label shows Sherpa.
 
-Place it at:
-```text
-app/libs/sherpa-onnx.aar
-```
+For a custom build, first verify the actual method signatures against your chosen AAR and the [bridge in your checkout](../app/src/main/java/com/ayproject/xiaorobotphone/agent/OfflineWakeWordEngine.kt). Record the library version and model used. The following paths describe the v1.1.1 bridge.
 
-Then add this line inside `dependencies { ... }` in `app/build.gradle.kts`:
-```kotlin
-implementation(files("libs/sherpa-onnx.aar"))
-```
+1. Place the Android library at `app/libs/sherpa-onnx.aar` and add `implementation(files("libs/sherpa-onnx.aar"))` under `dependencies` in `app/build.gradle.kts`.
+2. Choose a compatible [streaming keyword model](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models). Place the matching files under `app/src/main/assets/kws/`. Use the model's tokenizer and language to generate the keyword tokens.
+3. Build the [debug APK](../CONTRIBUTING.md) and test on a device. Avoid committing downloaded model or library binaries with a code change.
 
-### 2. Download a Zipformer KWS model
-
-Pick a compact streaming keyword-spotting model from the official model list (e.g. `sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01` for English or `sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01` for Chinese):
-- <https://github.com/k2fsa/sherpa-onnx/releases/tag/kws-models>
-
-Extract and copy the following files into `app/src/main/assets/kws/`:
 ```text
 app/src/main/assets/kws/
 ├── encoder.int8.onnx
@@ -47,29 +30,8 @@ app/src/main/assets/kws/
 └── keywords.txt
 ```
 
-Rename the model's `encoder-*.int8.onnx`, `decoder-*.int8.onnx`, and `joiner-*.int8.onnx` to the short names above (or adjust the constants at the top of `OfflineWakeWordEngine.kt`).
+## Verify the running backend
 
-### 3. Configure `keywords.txt`
+Inspect `adb logcat -s XiaoWakeEngine` locally at startup. In v1.1.1, look for `started Sherpa-ONNX KWS` or `started standby SpeechRecognizer`. Check for fallback messages. A label or a successful offline wake alone cannot identify the backend because some system services also work offline.
 
-Follow Sherpa-ONNX token format (phoneme/BPE tokens separated by spaces, optional `:boost` / `#threshold` / `@label`):
-```text
-▁S P A R K @SPARK
-▁H E Y ▁S P A R K @HEY_SPARK
-```
-
-### 4. Rebuild & Verify
-
-```bash
-./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-Open **Settings → Perception & Companion** — the subtitle under **Standby Wake Word** will automatically display **`Engine: Sherpa-ONNX KWS`** instead of **`Engine: System SpeechRecognizer`**.
-
----
-
-## Troubleshooting
-
-- **`AudioRecord` contention**: Android only allows one active mic capture stream on most devices. `XiaoController` automatically pauses the wake-word engine before starting `VolcVoiceClient`, `OpenAiVoiceClient`, or `ElevenLabsVoiceClient`, and restarts it when the call ends.
-- **No wake-word hits in Standby mode**: Some Android builds lack an offline speech pack or throttle background `SpeechRecognizer` restarts. Install your system's offline voice pack (or add Sherpa-ONNX above for deterministic offline KWS).
-- **Battery note**: On older spare phones running 24/7 on a desk, keep the phone plugged in or switch to **Desk-Pet Clock** mode when idle.
+Test a cold start without network, listen for a known phrase, start and end a call, then background and reopen Spark. In a separate build missing a required asset, check which backend starts. Report the observed backend, device and versions without uploading speech or raw logs.

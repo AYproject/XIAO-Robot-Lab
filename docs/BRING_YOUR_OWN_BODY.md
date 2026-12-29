@@ -1,9 +1,10 @@
-# Bring Your Own Body (Any ESP32 / Arduino / nRF Chassis)
+# Connect your own BLE robot to Spark
 
-You do **not** need a specific kit to experiment with **XIAO Robot Lab (Spark)**.
+You can [try Spark on an Android 8.0+ phone](../README.md#start) without a chassis. To add a rover, implement the BLE GATT contract below on an ESP32, Arduino with BLE, nRF52 or another compatible board.
 
-- **No chassis at all?** Install the `v1.1.0` APK on any spare Android 8.0+ phone and run Spark as a standalone **OLED desk-pet** (expressions, voice, nightstand clock & 25/5 Pomodoro timer).
-- **Have an ESP32, ESP32-S3, Arduino, or nRF52 rover?** Implement the tiny **20-byte ASCII BLE GATT** contract below and the app will discover, handshake, and pilot your chassis automatically.
+1. Start the GATT server on the robot. Tap **Connect** in Spark and grant the requested permissions.
+2. Select your robot from the scan results. The app subscribes to notifications, then checks the handshake and capabilities.
+3. Keep wheels raised and arms clear for the first check. Use only actions your firmware implements. Verify local STOP and disconnect handling before driving.
 
 ---
 
@@ -44,8 +45,14 @@ After subscribing to notifications, the app sends plain ASCII frames with **no t
 
 Sequence numbers (`seq`) cycle from `1..65535` (skipping `0`).
 
+### App limits and firmware limits
+
+The reference firmware accepts distances up to 2,000 mm and turns up to 360°. The [Android skill validator](../app/src/main/java/com/ayproject/xiaorobotphone/robot/SkillPlan.kt) limits plans to eight steps, moves to 50–1,000 mm per step and turns to 5–180° per step. Use the tighter limits when writing example plans.
+
+**v1.1.1 compatibility note.** The app can still request presets such as wave when a V2 response omits `WV`. Check supported IDs on the chassis and reject unsupported actions with `E|seq|5` before starting any motion. Keep V1 fallback separate from explicit V2 capabilities.
+
 ### Responses (Chassis → App via Notify)
-- `K|seq` — command **accepted** and physically started *(Spark waits for this before announcing a move!)*
+- `K|seq` — command **accepted**. Wait for the terminal response to determine the outcome.
 - `F|seq|code` *(or `F|seq|code|measurement`)* — **finished** (`0` ok, `1` cancelled, `2` timeout, `3` failed, `4` busy/stale seq, `5` invalid input)
 - `E|seq|code` — **rejected** immediately (same codes as above)
 
@@ -74,12 +81,14 @@ Sequence numbers (`seq`) cycle from `1..65535` (skipping `0`).
 2. Expose VALUE_UUID (a2f39c11-7e4b-4d21-8a61-0f3bc9d15001) with READ | WRITE | NOTIFY
 3. On write:
    - "RV1"          -> notify("V|1")
-   - "RC"           -> notify("C|2|WV")        // start small! add DM,TD,AP,TM later
+   - "RC"           -> notify("C|2|WV")        // only if presets are supported
    - "S|<seq>"      -> stopMotors(); notify("F|<seq>|0")
-   - "A|<seq>|<id>" -> notify("K|<seq>"); runPreset(id); notify("F|<seq>|0")
-   - "D|<seq>|<l>|<r>" -> setSpeed(l, r); resetWatchdog(); notify("K|<seq>")
-4. On BLE disconnect:
-   - stopMotors()
+   - "A|<seq>|<id>" -> reject unknown IDs before accepting
+                       accept with K, start asynchronously and keep STOP available
+                       send F with the actual result when the action ends
+   - "D|<seq>|<l>|<r>" -> setSpeed(l, r); armDriveWatchdog(); notify("K|<seq>")
+4. On lease expiry, stop motion and send F with timeout code 2.
+5. On BLE disconnect, stop motion and clear the session.
 ```
 
 ### Reference Implementations & 3D Shell

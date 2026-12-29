@@ -1,6 +1,8 @@
 # BLE 与动作映射
 
-Sticky 是 Central，小车是 Peripheral。连接要求广播中的完整设备名称和扫描响应中的服务 UUID 一致。
+本文记录原版 Sticky 控制器的行为。Sticky 是 Central，小车是 Peripheral。Sticky 连接要求广播中的完整设备名称和扫描响应中的服务 UUID 一致。
+
+**Android 端请看[底盘接入指南](../../docs/BRING_YOUR_OWN_BODY.md)。** Spark 按设备名前缀或服务 UUID 筛选候选设备，用户选车后再握手。下表保留了 Sticky 的动作编号，Android 端的预设和参数范围以[技能校验](../../app/src/main/java/com/ayproject/xiaorobotphone/robot/SkillPlan.kt)为准。
 
 | GATT | UUID |
 | --- | --- |

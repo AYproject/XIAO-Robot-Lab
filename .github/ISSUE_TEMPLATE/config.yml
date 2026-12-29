@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security, privacy or unsafe motion
+    url: https://github.com/AYproject/XIAO-Robot-Lab/security/policy
+    about: Report sensitive problems privately. Please do not post logs or credentials here.
+  - name: Build help and community projects
+    url: https://github.com/AYproject/XIAO-Robot-Lab/discussions
+    about: Ask how to get started, compare hardware or share your build.

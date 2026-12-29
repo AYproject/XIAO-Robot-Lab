@@ -30,6 +30,7 @@
   <a href="#architecture">Design</a> ·
   <a href="#hardware">Hardware</a> ·
   <a href="./docs/BRING_YOUR_OWN_BODY.md">BLE</a> ·
+  <a href="./docs/PRIVACY.md">Privacy</a> ·
   <a href="#contact">Contact</a>
 </p>
 
@@ -48,6 +49,8 @@
 ## Try Spark on a phone
 
 **All you need is an Android 8.0+ phone.** You can skip pairing and API keys.
+
+> **v1.1.1 is a debuggable build signed with an Android debug certificate.** A different signing key may prevent an in-place update. Read [what leaves the phone](./docs/PRIVACY.md) before using voice, camera or model features.
 
 1. [Download the APK](https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.1.1/XIAO-Robot-Lab-v1.1.1.apk) and install it on the phone. The [release page](https://github.com/AYproject/XIAO-Robot-Lab/releases/tag/v1.1.1) lists the SHA-256 checksum.
 2. Open **XIAO Robot Lab** and tap Spark’s face. Watch the eyes change as you touch the screen.
@@ -75,7 +78,7 @@ Open **AI &amp; Settings** (对话与模型). For a first test without credentia
 
 The app has presets for OpenAI, Gemini, Groq and DeepSeek. It also supports an OpenAI-compatible HTTPS endpoint and Volcengine Coding Plan. For model IDs and endpoints, see the [settings implementation](./app/src/main/java/com/ayproject/xiaorobotphone/ui/XiaoApp.kt).
 
-Use Android system speech or configure OpenAI speech, ElevenLabs TTS or Volcengine speech. Cloud speech services process audio or text remotely. For an optional on-device keyword spotter, follow the [Sherpa-ONNX setup](./docs/WAKE_WORD_KWS.md).
+Use Android system speech or configure OpenAI speech, ElevenLabs TTS or Volcengine speech. Cloud speech services process audio or text remotely. Standby wake in v1.1.1 needs Spark in the foreground. System recognition may use the network. See [wake words and Sherpa-ONNX compatibility](./docs/WAKE_WORD_KWS.md).
 
 <p align="center">
   <img src="./docs/images/main-en.png" width="27%" alt="Sleeping face">&nbsp;&nbsp;
@@ -153,7 +156,7 @@ Use JDK 17 and Android SDK 35, or open the project in Android Studio.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On Windows, use `gradlew.bat :app:assembleDebug`. The [Android CI workflow](./.github/workflows/android-ci.yml) builds the same debug APK.
+On Windows, use `gradlew.bat :app:assembleDebug`. The [Android CI workflow](./.github/workflows/android-ci.yml) also builds the debug variant. A different signing key can prevent an update. Uninstalling removes local settings.
 
 | To change | Start here |
 | --- | --- |
@@ -177,6 +180,7 @@ On Windows, use `gradlew.bat :app:assembleDebug`. The [Android CI workflow](./.g
 **Built a body for Spark?** [Share a photo in Discussions](https://github.com/AYproject/XIAO-Robot-Lab/discussions) or tag [AtomDev89 on X (@TaylorCoXUY64M)](https://x.com/TaylorCoXUY64M). Tell us which phone and board you used. We’d love to see custom chassis and hear how battery life and temperature hold up over time.
 
 - **Collaborations and private inquiries** · Email AtomDev89 at [yangdev89@gmail.com](mailto:yangdev89@gmail.com).
+- **Safety and privacy** · [Report privately](./SECURITY.md) if a robot moves unexpectedly, fails to stop or exposes personal data. Redact logs before sharing.
 - **Bugs and feature requests** · [Open an issue](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose). For bugs, include your phone model, Android version and steps to reproduce.
 - **Code and documentation** · Read the [contributing guide](./CONTRIBUTING.md) and [open a pull request](https://github.com/AYproject/XIAO-Robot-Lab/compare).
 
