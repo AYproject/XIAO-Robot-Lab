@@ -29,7 +29,8 @@
   <a href="#start">快速上手</a> ·
   <a href="#architecture">工作原理</a> ·
   <a href="#hardware">组装小车</a> ·
-  <a href="./docs/BRING_YOUR_OWN_BODY.md">蓝牙协议</a>
+  <a href="./docs/BRING_YOUR_OWN_BODY.md">蓝牙协议</a> ·
+  <a href="#contact">联系</a>
 </p>
 
 <p align="center">
@@ -169,9 +170,17 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 </details>
 
-**你会给 Spark 做个什么样的身体？** 欢迎到[讨论区](https://github.com/AYproject/XIAO-Robot-Lab/discussions)晒一张照片，写下手机和开发板型号。我们尤其想看到自制底盘，以及长时间运行时的耗电和温度实测。
+<a id="contact"></a>
 
-[贡献指南](./CONTRIBUTING.md) · [反馈问题](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose) · [给 XIAO Robot Lab 点个 Star](https://github.com/AYproject/XIAO-Robot-Lab)
+## 联系与社区
+
+**你给 Spark 做了什么样的身体？** 欢迎在[讨论区](https://github.com/AYproject/XIAO-Robot-Lab/discussions)晒图，或在 X 上提及 [AtomDev89（@TaylorCoXUY64M）](https://x.com/TaylorCoXUY64M)。记得带上手机和开发板型号。我们也想看看你的自制底盘，以及长时间运行时的耗电和温度实测。
+
+- **项目合作或私下交流** · 给 AtomDev89 发邮件到 [yangdev89@gmail.com](mailto:yangdev89@gmail.com)。
+- **反馈问题或建议功能** · [提交 Issue](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose)。遇到故障时，请附上手机型号、安卓版本和复现步骤。
+- **贡献代码或文档** · 阅读[贡献指南](./CONTRIBUTING.md)，然后[提交 PR](https://github.com/AYproject/XIAO-Robot-Lab/compare)。
+
+如果 Spark 让你的旧手机重新派上了用场，欢迎[给项目点个 Star](https://github.com/AYproject/XIAO-Robot-Lab)。
 
 ## 致谢与许可
 

@@ -29,7 +29,8 @@
   <a href="#start">Quick start</a> ·
   <a href="#architecture">Design</a> ·
   <a href="#hardware">Hardware</a> ·
-  <a href="./docs/BRING_YOUR_OWN_BODY.md">BLE</a>
+  <a href="./docs/BRING_YOUR_OWN_BODY.md">BLE</a> ·
+  <a href="#contact">Contact</a>
 </p>
 
 <p align="center">
@@ -169,9 +170,17 @@ On Windows, use `gradlew.bat :app:assembleDebug`. The [Android CI workflow](./.g
 
 </details>
 
-**What body would you build for Spark?** [Share your build](https://github.com/AYproject/XIAO-Robot-Lab/discussions) with a photo, your phone model and the board you used. We’re especially interested in custom chassis and long-running battery and temperature measurements.
+<a id="contact"></a>
 
-[Contributing guide](./CONTRIBUTING.md) · [Report a bug](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose) · [Star XIAO Robot Lab](https://github.com/AYproject/XIAO-Robot-Lab)
+## Contact and community
+
+**Built a body for Spark?** [Share a photo in Discussions](https://github.com/AYproject/XIAO-Robot-Lab/discussions) or tag [AtomDev89 on X (@TaylorCoXUY64M)](https://x.com/TaylorCoXUY64M). Tell us which phone and board you used. We’d love to see custom chassis and hear how battery life and temperature hold up over time.
+
+- **Collaborations and private inquiries** · Email AtomDev89 at [yangdev89@gmail.com](mailto:yangdev89@gmail.com).
+- **Bugs and feature requests** · [Open an issue](https://github.com/AYproject/XIAO-Robot-Lab/issues/new/choose). For bugs, include your phone model, Android version and steps to reproduce.
+- **Code and documentation** · Read the [contributing guide](./CONTRIBUTING.md) and [open a pull request](https://github.com/AYproject/XIAO-Robot-Lab/compare).
+
+If Spark gave your phone a second life, [give the project a star](https://github.com/AYproject/XIAO-Robot-Lab).
 
 ## Credits and license
 
