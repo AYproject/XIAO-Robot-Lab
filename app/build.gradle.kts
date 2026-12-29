@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -16,9 +18,34 @@ android {
         versionName = "1.1.1"
     }
 
+    signingConfigs {
+        create("release") {
+            val props = Properties()
+            val propsFile = rootProject.file("signing.properties")
+            if (propsFile.isFile) {
+                propsFile.inputStream().use { props.load(it) }
+            }
+            val storePath = System.getenv("XIAO_KEYSTORE_PATH") ?: props.getProperty("storeFile")
+            val storePwd = System.getenv("XIAO_KEYSTORE_PASSWORD") ?: props.getProperty("storePassword")
+            val alias = System.getenv("XIAO_KEY_ALIAS") ?: props.getProperty("keyAlias")
+            val keyPwd = System.getenv("XIAO_KEY_PASSWORD") ?: props.getProperty("keyPassword")
+            if (!storePath.isNullOrBlank() && !storePwd.isNullOrBlank() && !alias.isNullOrBlank() && !keyPwd.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = storePwd
+                keyAlias = alias
+                keyPassword = keyPwd
+            }
+        }
+    }
+
     buildTypes {
         release {
+            isDebuggable = false
             isMinifyEnabled = false
+            val relSigning = signingConfigs.getByName("release")
+            if (relSigning.storeFile != null && relSigning.storeFile!!.isFile) {
+                signingConfig = relSigning
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -61,4 +88,6 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$cameraxVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
     implementation("androidx.camera:camera-view:$cameraxVersion")
+
+    testImplementation("junit:junit:4.13.2")
 }

@@ -29,6 +29,7 @@ private const val KEY_ELEVENLABS_VOICE_ID = "elevenlabs_voice_id"
 private const val KEY_LANGUAGE = "app_language"
 private const val KEY_WAKE_WORD = "wake_word_enabled"
 private const val KEY_STANDBY_WAKE = "standby_wake_enabled"
+private const val KEY_WEB_SEARCH = "web_search_enabled"
 private const val KEY_JARVIS_MIGRATED = "jarvis_voice_migrated_v1"
 private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
@@ -67,7 +68,8 @@ fun loadLlmConfig(context: Context): LlmConfig {
         elevenLabsVoiceId = sp.getString(KEY_ELEVENLABS_VOICE_ID, d.elevenLabsVoiceId)?.trim()?.ifEmpty { d.elevenLabsVoiceId } ?: d.elevenLabsVoiceId,
         language = AppLanguage.fromWire(langRaw),
         wakeWordEnabled = sp.getBoolean(KEY_WAKE_WORD, false),
-        standbyWakeEnabled = sp.getBoolean(KEY_STANDBY_WAKE, false)
+        standbyWakeEnabled = sp.getBoolean(KEY_STANDBY_WAKE, false),
+        webSearchEnabled = sp.getBoolean(KEY_WEB_SEARCH, false)
     )
 }
 
@@ -87,6 +89,7 @@ fun saveLlmConfig(context: Context, config: LlmConfig) {
         .putString(KEY_LANGUAGE, config.language.wire)
         .putBoolean(KEY_WAKE_WORD, config.wakeWordEnabled)
         .putBoolean(KEY_STANDBY_WAKE, config.standbyWakeEnabled)
+        .putBoolean(KEY_WEB_SEARCH, config.webSearchEnabled)
         .putBoolean(KEY_JARVIS_MIGRATED, true)
         .apply()
 }
@@ -120,7 +123,7 @@ suspend fun planWithOpenAiGateway(
     }
 
     val imgs = imageDataUrls.filter { it.isNotEmpty() }
-    val webSnippet = if (imgs.isEmpty()) quickWebLookup(userText, isEn) else null
+    val webSnippet = if (imgs.isEmpty() && config.webSearchEnabled) quickWebLookup(userText, isEn) else null
     val enrichedUserText = if (!webSnippet.isNullOrBlank()) {
         val lead = if (isEn) "[Live web reference]" else "【实时联网参考】"
         "$lead\n$webSnippet\n\n${userText.trim()}"
@@ -173,14 +176,14 @@ suspend fun planWithOpenAiGateway(
     try {
         var (code, rawBody) = post(bodyObj)
         if (code == 400 || code == 422) {
-            Log.w(TAG, "http=$code retry w/o response_format body=${rawBody.take(220)}")
+            Log.w(TAG, "http=$code retry w/o response_format bodyLen=${rawBody.length}")
             bodyObj.remove("response_format")
             val retry = post(bodyObj)
             code = retry.first
             rawBody = retry.second
         }
         if (code !in 200..299) {
-            Log.e(TAG, "http=$code fail body=${rawBody.take(220)}")
+            Log.e(TAG, "http=$code fail bodyLen=${rawBody.length}")
             return@withContext PlanResult(false, "llm", rawText = rawBody, error = "LLM HTTP $code")
         }
         val root = JSONObject(rawBody)
@@ -193,10 +196,10 @@ suspend fun planWithOpenAiGateway(
             return@withContext PlanResult(false, "llm", rawText = rawBody, error = apiErr)
         }
         val parsed = parseModelPlanJson(content, capabilities)
-        Log.i(TAG, "ok=${parsed.ok} steps=${parsed.steps.size} images=${imgs.size} content=${content.take(140)}")
+        Log.i(TAG, "ok=${parsed.ok} steps=${parsed.steps.size} images=${imgs.size} contentLen=${content.length}")
         parsed
     } catch (e: Exception) {
-        Log.e(TAG, "req err=${e.javaClass.simpleName}: ${e.message}")
+        Log.e(TAG, "req err=${e.javaClass.simpleName}")
         PlanResult(false, "llm", error = "LLM 请求失败: ${e.message ?: e.javaClass.simpleName}")
     }
 }
@@ -260,17 +263,17 @@ suspend fun askVisionJson(
             rawBody = retry.second
         }
         if (code !in 200..299) {
-            Log.e(TAG, "tag=$tag http=$code body=${rawBody.take(200)}")
+            Log.e(TAG, "tag=$tag http=$code bodyLen=${rawBody.length}")
             return@withContext null
         }
         val content = JSONObject(rawBody).optJSONArray("choices")
             ?.optJSONObject(0)
             ?.optJSONObject("message")
             ?.optString("content", "") ?: ""
-        Log.i(TAG, "tag=$tag content=${content.take(140)}")
+        Log.i(TAG, "tag=$tag contentLen=${content.length}")
         content.ifEmpty { null }
     } catch (e: Exception) {
-        Log.e(TAG, "tag=$tag err=${e.message}")
+        Log.e(TAG, "tag=$tag err=${e.javaClass.simpleName}")
         null
     }
 }

@@ -80,6 +80,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Schedule
@@ -341,6 +342,7 @@ class XiaoController(
     var proactiveEnabled by mutableStateOf(true)
     var wakeWordEnabled by mutableStateOf(false)
     var standbyWakeEnabled by mutableStateOf(false)
+    var webSearchEnabled by mutableStateOf(false)
     var wakeAwakeUntilMs by mutableStateOf(0L)
     var wakeBackendLabel by mutableStateOf("SpeechRecognizer")
     var searchingTarget by mutableStateOf("")
@@ -523,6 +525,7 @@ class XiaoController(
         appLanguage = cfg.language
         wakeWordEnabled = cfg.wakeWordEnabled
         standbyWakeEnabled = cfg.standbyWakeEnabled
+        webSearchEnabled = cfg.webSearchEnabled
         wakeBackendLabel = wakeEngine.activeBackend().label
         if (!ready) {
             status = strings.connectHint
@@ -544,7 +547,8 @@ class XiaoController(
         elevenLabsVoiceId = elevenLabsVoiceId,
         language = appLanguage,
         wakeWordEnabled = wakeWordEnabled,
-        standbyWakeEnabled = standbyWakeEnabled
+        standbyWakeEnabled = standbyWakeEnabled,
+        webSearchEnabled = webSearchEnabled
     )
 
     fun persistConfig(silent: Boolean = false) {
@@ -600,7 +604,7 @@ class XiaoController(
             mainHandler.post {
                 if (!visible || listening) return@post
                 wakeBackendLabel = backend.label
-                appendLog("* standby wake($backend): $keyword")
+                appendLog("* standby wake(${backend.label}) len=${keyword.length}")
                 deskMode = DeskMode.COMPANION
                 flashMood(false, "curious", 2600L)
                 if (remainder.isNotEmpty()) {
@@ -611,7 +615,8 @@ class XiaoController(
                 }
             }
         }
-        if (ok) appendLog("standby wake active (${wakeEngine.activeBackend().label})")
+        wakeBackendLabel = wakeEngine.activeBackend().label
+        if (ok) appendLog("standby wake active (${wakeBackendLabel})")
     }
 
     private fun stopStandbyWake() {
@@ -773,6 +778,7 @@ class XiaoController(
     }
 
     fun canUseDpad(): Boolean = ready && caps.hasDistanceMove && caps.hasTurnDeg
+    fun canUsePresets(): Boolean = ready && caps.hasWave
     fun isStopUrgent(): Boolean = ready && (busy || planning)
 
     private fun appendChatTurn(userText: String, mood: String?, reply: String, steps: List<RobotSkillStep>) {
@@ -1403,7 +1409,7 @@ class XiaoController(
                     appendLog("VolcASR: $text")
                     if (isLocalStopPhrase(text)) {
                         voicePreparing = false
-                        stopRobotOnly("ASR stop: $text")
+                        stopRobotOnly("ASR stop len=${text.length}")
                         return
                     }
                     val now = System.currentTimeMillis()
@@ -1413,7 +1419,7 @@ class XiaoController(
                         val isAwake = now <= wakeAwakeUntilMs
                         if (hit.matched) {
                             wakeAwakeUntilMs = now + 18_000L
-                            appendLog("* wake word hit! rem=\"${hit.remainder}\"")
+                            appendLog("* wake word hit! remLen=${hit.remainder.length}")
                             if (hit.remainder.isEmpty()) {
                                 voicePreparing = false
                                 flashMood(false, "curious", 2600L)
@@ -2687,6 +2693,8 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                     IconSwitchRow(Icons.Rounded.SmartToy, XiaoColors.EyeCyan, s.wakeInCall, s.wakeInCallDesc, controller.wakeWordEnabled, XiaoColors.EyeCyan) { controller.wakeWordEnabled = it; controller.persistConfig(silent = true) }
                     HorizontalDivider(color = XiaoColors.GlassRimSoft)
                     IconSwitchRow(Icons.Rounded.GraphicEq, XiaoColors.AccentLive, s.wakeStandby, "${s.wakeStandbyPrefix}${controller.wakeBackendLabel}", controller.standbyWakeEnabled, XiaoColors.AccentLive) { controller.setStandbyWake(it) }
+                    HorizontalDivider(color = XiaoColors.GlassRimSoft)
+                    IconSwitchRow(Icons.Rounded.Public, XiaoColors.AccentCloud, s.webLookup, s.webLookupDesc, controller.webSearchEnabled, XiaoColors.AccentCloud) { controller.webSearchEnabled = it; controller.persistConfig(silent = true) }
                 }
 
                 SettingsCard(s.secCloudApi, Icons.Rounded.Key, XiaoColors.AccentViolet) {
@@ -2746,7 +2754,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
 
                 // Preset actions NEVER grey out while robot is busy either — highlights only the active one!
                 SettingsCard(s.secPresets, Icons.Rounded.MusicNote, XiaoColors.EyePink) {
-                    val conn = controller.ready
+                    val canPreset = controller.canUsePresets()
                     val act = controller.activeRemoteTag
                     ActionRow(
                         listOf(
@@ -2754,7 +2762,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                             Triple(s.actHandshake, "handshake") { controller.runDirectStep(RobotSkillStep.Preset("handshake"), "handshake") },
                             Triple(s.actGreet, "greeting") { controller.runDirectStep(RobotSkillStep.Preset("greeting"), "greeting") }
                         ),
-                        enabled = conn, activeTag = act
+                        enabled = canPreset, activeTag = act
                     )
                     ActionRow(
                         listOf(
@@ -2762,10 +2770,10 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                             Triple(s.actSpin, "spin") { controller.runDirectStep(RobotSkillStep.Preset("spin"), "spin") },
                             Triple(s.actOpenArms, "open_arms") { controller.runDirectStep(RobotSkillStep.Preset("open_arms"), "open_arms") }
                         ),
-                        enabled = conn, activeTag = act
+                        enabled = canPreset, activeTag = act
                     )
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SmallActionButton(s.actHome, conn, act == "home", Modifier.weight(1f)) {
+                        SmallActionButton(s.actHome, canPreset, act == "home", Modifier.weight(1f)) {
                             controller.runDirectStep(RobotSkillStep.Preset("home"), "home")
                         }
                         SmallActionButton(s.actFwd300, controller.canUseDpad(), act == "f300", Modifier.weight(1f)) {

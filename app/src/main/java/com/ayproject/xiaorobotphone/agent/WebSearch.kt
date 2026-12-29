@@ -75,7 +75,7 @@ private fun fetchWeatherSummary(city: String, isEn: Boolean): String? {
             } else {
                 "$city 实时天气：$desc，${tempC}°C（体感 ${feelsC}°C），湿度 ${humidity}%。"
             }
-            Log.i(TAG, "weather ok: $summary")
+            Log.i(TAG, "weather ok len=${summary.length}")
             summary
         }
     } catch (e: Exception) {

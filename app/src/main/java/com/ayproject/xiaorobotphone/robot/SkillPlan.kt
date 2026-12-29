@@ -82,8 +82,9 @@ fun validateStep(step: RobotSkillStep, capabilities: RobotCapabilities): PlanVal
         else PlanValidationResult(true)
     }
     is RobotSkillStep.Preset -> {
-        if (step.name in VALID_PRESETS) PlanValidationResult(true)
-        else PlanValidationResult(false, "包含未注册技能: ${step.name}")
+        if (step.name !in VALID_PRESETS) PlanValidationResult(false, "包含未注册技能: ${step.name}")
+        else if (!capabilities.hasWave) PlanValidationResult(false, "车端固件不支持挥手/预设动作 (缺少 WV)")
+        else PlanValidationResult(true)
     }
 }
 

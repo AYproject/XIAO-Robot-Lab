@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -283,7 +284,7 @@ class StickyRobotClient(
     @Suppress("DEPRECATION")
     private fun writeDescriptorCompat(g: BluetoothGatt, d: BluetoothGattDescriptor, value: ByteArray): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            g.writeDescriptor(d, value) == BluetoothGatt.GATT_SUCCESS
+            g.writeDescriptor(d, value) == BluetoothStatusCodes.SUCCESS
         } else {
             d.value = value
             g.writeDescriptor(d)
@@ -292,7 +293,7 @@ class StickyRobotClient(
     @Suppress("DEPRECATION")
     private fun writeCharCompat(g: BluetoothGatt, ch: BluetoothGattCharacteristic, value: ByteArray): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            g.writeCharacteristic(ch, value, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == BluetoothGatt.GATT_SUCCESS
+            g.writeCharacteristic(ch, value, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == BluetoothStatusCodes.SUCCESS
         } else {
             ch.value = value
             ch.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT

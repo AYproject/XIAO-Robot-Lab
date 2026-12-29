@@ -28,6 +28,8 @@ class OfflineWakeWordEngine(private val context: Context) {
     private val sttFallback = LocalSttHelper(context)
 
     @Volatile private var running = false
+    @Volatile private var currentBackend: WakeBackend = WakeBackend.SYSTEM_STT
+    @Volatile private var sherpaFailed = false
     private var kwsThread: Thread? = null
     private var kwsRecord: AudioRecord? = null
     private var kwsSpotter: Any? = null
@@ -52,16 +54,23 @@ class OfflineWakeWordEngine(private val context: Context) {
     }
 
     fun activeBackend(): WakeBackend =
-        if (isSherpaAvailable()) WakeBackend.SHERPA_ONNX else WakeBackend.SYSTEM_STT
+        if (running) currentBackend
+        else if (!sherpaFailed && isSherpaAvailable()) WakeBackend.SHERPA_ONNX
+        else WakeBackend.SYSTEM_STT
 
     fun isRunning(): Boolean = running
 
     fun start(lang: AppLanguage, onWake: (keyword: String, remainder: String, backend: WakeBackend) -> Unit): Boolean {
         if (running) return true
-        if (isSherpaAvailable() && startSherpaLoop(onWake)) {
-            running = true
-            Log.i(tag, "started Sherpa-ONNX KWS")
-            return true
+        if (isSherpaAvailable()) {
+            if (startSherpaLoop(onWake)) {
+                sherpaFailed = false
+                currentBackend = WakeBackend.SHERPA_ONNX
+                running = true
+                Log.i(tag, "started Sherpa-ONNX KWS")
+                return true
+            }
+            sherpaFailed = true
         }
         val ok = sttFallback.start(lang, object : LiveVoiceCallbacks {
             override fun onPartialText(text: String) = maybeTrigger(text, WakeBackend.SYSTEM_STT, onWake)
@@ -73,8 +82,11 @@ class OfflineWakeWordEngine(private val context: Context) {
                 Log.d(tag, "standby STT err: $message")
             }
         })
+        if (ok) {
+            currentBackend = WakeBackend.SYSTEM_STT
+            Log.i(tag, "started standby SpeechRecognizer wake-word (${lang.wire})")
+        }
         running = ok
-        if (ok) Log.i(tag, "started standby SpeechRecognizer wake-word (${lang.wire})")
         return ok
     }
 
@@ -128,8 +140,12 @@ class OfflineWakeWordEngine(private val context: Context) {
                 .newInstance(context.assets, kwsCfg)
             kwsSpotter = spotter
 
-            val createStream = spotterCls.getMethod("createStream")
-            val stream = createStream.invoke(spotter)
+            // Sherpa-ONNX v2.0.4+ Kotlin AAR exposes createStream(String) without a Java 0-arg overload.
+            val stream = try {
+                spotterCls.getMethod("createStream", String::class.java).invoke(spotter, "")
+            } catch (_: NoSuchMethodException) {
+                spotterCls.getMethod("createStream").invoke(spotter)
+            }
             val streamCls = stream.javaClass
             val acceptWaveform = streamCls.getMethod("acceptWaveform", FloatArray::class.java, Int::class.javaPrimitiveType)
             val isReady = spotterCls.getMethod("isReady", streamCls)

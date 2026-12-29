@@ -340,7 +340,7 @@ class VolcVoiceClient(private val context: Context) {
         latestTranscript = ""
         if (!active || finalText.isEmpty() || finalText == lastEmittedTranscript) return
         lastEmittedTranscript = finalText
-        Log.i(tag, "ASR commit($source): $finalText")
+        Log.i(tag, "ASR commit($source) len=${finalText.length}")
         postMain { callbacks?.onUtteranceReady(finalText) }
         lastEmittedTranscript = ""
         openAsrSocket()

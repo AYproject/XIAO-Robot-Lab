@@ -71,7 +71,8 @@ data class LlmConfig(
     val elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM",
     val language: AppLanguage = AppLanguage.ZH,
     val wakeWordEnabled: Boolean = false,
-    val standbyWakeEnabled: Boolean = false
+    val standbyWakeEnabled: Boolean = false,
+    val webSearchEnabled: Boolean = false
 )
 
 data class ExecutedStepSummary(

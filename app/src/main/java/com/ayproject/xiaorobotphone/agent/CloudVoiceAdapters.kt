@@ -330,13 +330,13 @@ class OpenAiVoiceClient(private val context: Context) {
             httpClient.newCall(req).execute().use { resp ->
                 val raw = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
-                    Log.w(tag, "whisper http=${resp.code} body=${raw.take(180)}")
+                    Log.w(tag, "whisper http=${resp.code} bodyLen=${raw.length}")
                     mainHandler.post { callbacks?.onError("Whisper HTTP ${resp.code}") }
                     return
                 }
                 val text = JSONObject(raw).optString("text", "").trim()
                 if (text.isNotEmpty() && active) {
-                    Log.i(tag, "whisper ok: $text")
+                    Log.i(tag, "whisper ok len=${text.length}")
                     mainHandler.post { callbacks?.onUtteranceReady(text) }
                 }
             }
