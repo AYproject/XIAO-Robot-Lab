@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B-57d7b9" alt="Android 8.0+">
   <a href="#hardware"><img src="https://img.shields.io/badge/ESP32--S3-BLE-81bdff" alt="ESP32-S3 BLE"></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AYproject/XIAO-Robot-Lab/android-ci.yml?label=CI" alt="Android CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-b5a3ff" alt="Apache 2.0"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/AYproject/XIAO-Robot-Lab?color=b5a3ff" alt="Apache 2.0"></a>
 </p>
 
 <p align="center">
@@ -183,5 +183,7 @@ On Windows, use `gradlew.bat :app:assembleDebug`. The [Android CI workflow](./.g
 If Spark gave your phone a second life, [give the project a star](https://github.com/AYproject/XIAO-Robot-Lab).
 
 ## Credits and license
+
+Copyright 2026 AYproject
 
 Code is available under [Apache 2.0](./LICENSE). The [3D enclosure by Seeed Studio](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design) has its own CC BY-NC-SA 4.0 license. The firmware builds on [XIAO Robot Kit Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky). Thanks to [@flaviomartil](https://github.com/AYproject/XIAO-Robot-Lab/pull/6) for improving the Ollama guide.

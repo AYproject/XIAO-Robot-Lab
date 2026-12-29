@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B-57d7b9" alt="Android 8.0+">
   <a href="#hardware"><img src="https://img.shields.io/badge/ESP32--S3-BLE-81bdff" alt="ESP32-S3 BLE"></a>
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AYproject/XIAO-Robot-Lab/android-ci.yml?label=CI" alt="Android CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-b5a3ff" alt="Apache 2.0"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/AYproject/XIAO-Robot-Lab?color=b5a3ff" alt="Apache 2.0"></a>
 </p>
 
 <p align="center">
@@ -183,5 +183,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 如果 Spark 让你的旧手机重新派上了用场，欢迎[给项目点个 Star](https://github.com/AYproject/XIAO-Robot-Lab)。
 
 ## 致谢与许可
+
+Copyright 2026 AYproject
 
 代码采用 [Apache 2.0](./LICENSE) 许可。[Seeed Studio 的 3D 外壳模型](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design)另行采用 CC BY-NC-SA 4.0 许可。固件基于 [XIAO Robot Kit Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)。感谢 [@flaviomartil](https://github.com/AYproject/XIAO-Robot-Lab/pull/6) 完善 Ollama 指南。
