@@ -8,14 +8,14 @@
 <h1 align="center">Give your old phone&nbsp;a&nbsp;body</h1>
 
 <p align="center">
-  <strong>Spark</strong> turns a spare Android phone into a desk pet. Add an <strong>ESP32</strong> to make it wave.<br>Try lightweight embodied AI with Bluetooth, your phone’s camera and an optional <strong>LLM</strong>.
+  <strong>Spark</strong> turns a spare Android phone into a desk pet — add an <strong>ESP32</strong> to wave.<br>Lightweight embodied AI using Bluetooth, phone cameras and an optional <strong>LLM</strong>.
 </p>
 
 <p align="center">
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?label=release&amp;color=ff824c" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-57d7b9" alt="Android 8.0+">
   <a href="#hardware"><img src="https://img.shields.io/badge/ESP32--S3-BLE-81bdff" alt="ESP32-S3 BLE"></a>
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AYproject/XIAO-Robot-Lab/android-ci.yml?label=CI" alt="Android CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-b5a3ff" alt="Apache 2.0"></a>
 </p>
 
@@ -33,9 +33,9 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/tap-to-pet.png" width="20%" alt="Spark smiles when you tap the screen">
+  <img src="./docs/images/tap-to-pet-en.png" width="20%" alt="Spark smiles when you tap the screen">
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/download/v1.0.0-demo/spark-demo.mp4"><img src="./docs/images/spark-demo.gif" width="25%" alt="Real Spark robot moving on a desk. Open the full video with sound."></a>
-  <img src="./docs/images/remote-dpad.png" width="20%" alt="Directional controls and arm presets">
+  <img src="./docs/images/remote-dpad-en.png" width="20%" alt="Directional controls and arm presets">
 </p>
 
 <p align="center">
@@ -77,9 +77,9 @@ The app has presets for OpenAI, Gemini, Groq and DeepSeek. It also supports an O
 Use Android system speech or configure OpenAI speech, ElevenLabs TTS or Volcengine speech. Cloud speech services process audio or text remotely. For an optional on-device keyword spotter, follow the [Sherpa-ONNX setup](./docs/WAKE_WORD_KWS.md).
 
 <p align="center">
-  <img src="./docs/images/main-en.png" width="22%" alt="Sleeping face">
-  <img src="./docs/images/intro-zh.png" width="22%" alt="Spark answering a question">
-  <img src="./docs/images/settings.png" width="22%" alt="Language, speech and model settings">
+  <img src="./docs/images/main-en.png" width="27%" alt="Sleeping face">&nbsp;&nbsp;
+  <img src="./docs/images/intro-en.png" width="27%" alt="Spark answering a question">&nbsp;&nbsp;
+  <img src="./docs/images/settings-en.png" width="27%" alt="Language, speech and model settings">
 </p>
 
 </details>

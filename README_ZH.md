@@ -15,7 +15,7 @@
   <a href="https://github.com/AYproject/XIAO-Robot-Lab/releases/latest"><img src="https://img.shields.io/github/v/release/AYproject/XIAO-Robot-Lab?label=release&amp;color=ff824c" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-57d7b9" alt="Android 8.0+">
   <a href="#hardware"><img src="https://img.shields.io/badge/ESP32--S3-BLE-81bdff" alt="ESP32-S3 BLE"></a>
-  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml/badge.svg" alt="Android CI"></a>
+  <a href="https://github.com/AYproject/XIAO-Robot-Lab/actions/workflows/android-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AYproject/XIAO-Robot-Lab/android-ci.yml?label=CI" alt="Android CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-b5a3ff" alt="Apache 2.0"></a>
 </p>
 
@@ -77,9 +77,9 @@
 语音可选安卓系统语音、OpenAI 语音、ElevenLabs 语音合成或火山引擎语音。云端语音服务会远程处理音频或文字。想在手机上检测唤醒词，可参考 [Sherpa-ONNX 接入指南](./docs/WAKE_WORD_KWS.md)。
 
 <p align="center">
-  <img src="./docs/images/main-en.png" width="22%" alt="睡眠表情">
-  <img src="./docs/images/intro-zh.png" width="22%" alt="Spark 正在回答问题">
-  <img src="./docs/images/settings.png" width="22%" alt="语言、语音与模型设置">
+  <img src="./docs/images/main-en.png" width="27%" alt="睡眠表情">&nbsp;&nbsp;
+  <img src="./docs/images/intro-zh.png" width="27%" alt="Spark 正在回答问题">&nbsp;&nbsp;
+  <img src="./docs/images/settings.png" width="27%" alt="语言、语音与模型设置">
 </p>
 
 </details>
