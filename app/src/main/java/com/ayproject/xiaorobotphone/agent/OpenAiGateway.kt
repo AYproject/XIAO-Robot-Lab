@@ -30,6 +30,7 @@ private const val KEY_LANGUAGE = "app_language"
 private const val KEY_WAKE_WORD = "wake_word_enabled"
 private const val KEY_STANDBY_WAKE = "standby_wake_enabled"
 private const val KEY_WEB_SEARCH = "web_search_enabled"
+private const val KEY_DRIVE_GEAR = "drive_speed_gear"
 private const val KEY_JARVIS_MIGRATED = "jarvis_voice_migrated_v1"
 private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
@@ -69,7 +70,8 @@ fun loadLlmConfig(context: Context): LlmConfig {
         language = AppLanguage.fromWire(langRaw),
         wakeWordEnabled = sp.getBoolean(KEY_WAKE_WORD, false),
         standbyWakeEnabled = sp.getBoolean(KEY_STANDBY_WAKE, false),
-        webSearchEnabled = sp.getBoolean(KEY_WEB_SEARCH, false)
+        webSearchEnabled = sp.getBoolean(KEY_WEB_SEARCH, false),
+        driveSpeedGear = sp.getInt(KEY_DRIVE_GEAR, DriveSpeedGear.NORMAL.index).coerceIn(0, 2)
     )
 }
 
@@ -90,6 +92,7 @@ fun saveLlmConfig(context: Context, config: LlmConfig) {
         .putBoolean(KEY_WAKE_WORD, config.wakeWordEnabled)
         .putBoolean(KEY_STANDBY_WAKE, config.standbyWakeEnabled)
         .putBoolean(KEY_WEB_SEARCH, config.webSearchEnabled)
+        .putInt(KEY_DRIVE_GEAR, config.driveSpeedGear.coerceIn(0, 2))
         .putBoolean(KEY_JARVIS_MIGRATED, true)
         .apply()
 }

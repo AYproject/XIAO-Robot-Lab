@@ -72,8 +72,20 @@ data class LlmConfig(
     val language: AppLanguage = AppLanguage.ZH,
     val wakeWordEnabled: Boolean = false,
     val standbyWakeEnabled: Boolean = false,
-    val webSearchEnabled: Boolean = false
+    val webSearchEnabled: Boolean = false,
+    val driveSpeedGear: Int = 1 // 0 = slow, 1 = normal, 2 = fast
 )
+
+enum class DriveSpeedGear(val index: Int, val linearSpeed: Int, val turnSpeed: Int) {
+    SLOW(0, 50, 46),
+    NORMAL(1, 70, 64),
+    FAST(2, 90, 82);
+
+    companion object {
+        fun fromIndex(index: Int): DriveSpeedGear =
+            entries.firstOrNull { it.index == index } ?: NORMAL
+    }
+}
 
 data class ExecutedStepSummary(
     val description: String,

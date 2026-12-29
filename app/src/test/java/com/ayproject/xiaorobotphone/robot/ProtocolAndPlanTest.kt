@@ -1,5 +1,6 @@
 package com.ayproject.xiaorobotphone.robot
 
+import com.ayproject.xiaorobotphone.agent.DriveSpeedGear
 import com.ayproject.xiaorobotphone.agent.LlmConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,5 +89,16 @@ class ProtocolAndPlanTest {
     @Test
     fun webSearchDefaultsOffForPrivacy() {
         assertFalse(LlmConfig().webSearchEnabled)
+    }
+
+    @Test
+    fun driveSpeedGearsStayWithinProtocolLimit() {
+        assertEquals(DriveSpeedGear.NORMAL.index, LlmConfig().driveSpeedGear)
+        DriveSpeedGear.entries.forEach { gear ->
+            assertTrue(gear.linearSpeed in 1..90)
+            assertTrue(gear.turnSpeed in 1..90)
+        }
+        assertTrue(DriveSpeedGear.SLOW.linearSpeed < DriveSpeedGear.NORMAL.linearSpeed)
+        assertTrue(DriveSpeedGear.NORMAL.linearSpeed < DriveSpeedGear.FAST.linearSpeed)
     }
 }

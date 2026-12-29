@@ -143,6 +143,7 @@ import com.ayproject.xiaorobotphone.agent.CameraFacing
 import com.ayproject.xiaorobotphone.agent.CameraSwitchCommand
 import com.ayproject.xiaorobotphone.agent.ChatTurn
 import com.ayproject.xiaorobotphone.agent.DeskMode
+import com.ayproject.xiaorobotphone.agent.DriveSpeedGear
 import com.ayproject.xiaorobotphone.agent.ElevenLabsVoiceClient
 import com.ayproject.xiaorobotphone.agent.ExecutedStepSummary
 import com.ayproject.xiaorobotphone.agent.FaceGazeUpdate
@@ -347,6 +348,7 @@ class XiaoController(
     var wakeWordEnabled by mutableStateOf(false)
     var standbyWakeEnabled by mutableStateOf(false)
     var webSearchEnabled by mutableStateOf(false)
+    var driveSpeedGear by mutableStateOf(DriveSpeedGear.NORMAL)
     var wakeAwakeUntilMs by mutableStateOf(0L)
     var wakeBackendLabel by mutableStateOf("SpeechRecognizer")
     var searchingTarget by mutableStateOf("")
@@ -530,6 +532,7 @@ class XiaoController(
         wakeWordEnabled = cfg.wakeWordEnabled
         standbyWakeEnabled = cfg.standbyWakeEnabled
         webSearchEnabled = cfg.webSearchEnabled
+        driveSpeedGear = DriveSpeedGear.fromIndex(cfg.driveSpeedGear)
         wakeBackendLabel = wakeEngine.activeBackend().label
         if (!ready) {
             status = strings.connectHint
@@ -552,7 +555,8 @@ class XiaoController(
         language = appLanguage,
         wakeWordEnabled = wakeWordEnabled,
         standbyWakeEnabled = standbyWakeEnabled,
-        webSearchEnabled = webSearchEnabled
+        webSearchEnabled = webSearchEnabled,
+        driveSpeedGear = driveSpeedGear.index
     )
 
     fun persistConfig(silent: Boolean = false) {
@@ -785,6 +789,11 @@ class XiaoController(
     fun canUseDpad(): Boolean = ready && caps.hasDistanceMove && caps.hasTurnDeg
     fun canHoldDrive(): Boolean = ready
     fun canUsePresets(): Boolean = ready && caps.hasWave
+
+    fun setDriveGear(gear: DriveSpeedGear) {
+        driveSpeedGear = gear
+        persistConfig(silent = true)
+    }
 
     fun startHoldDrive(left: Int, right: Int, tag: String) {
         if (!ready) return
@@ -2753,13 +2762,16 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                     }
                     val canDrive = controller.canHoldDrive()
                     val activeTag = controller.activeRemoteTag
+                    val gear = controller.driveSpeedGear
+                    val lin = gear.linearSpeed
+                    val trn = gear.turnSpeed
                     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DpadButton(
                             icon = Icons.Rounded.ArrowUpward,
                             label = "Forward",
                             enabled = canDrive,
                             active = activeTag == "fwd",
-                            onPressStart = { controller.startHoldDrive(75, 75, "fwd") },
+                            onPressStart = { controller.startHoldDrive(lin, lin, "fwd") },
                             onPressEnd = { controller.stopHoldDrive() }
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -2768,7 +2780,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                                 label = "Left",
                                 enabled = canDrive,
                                 active = activeTag == "left",
-                                onPressStart = { controller.startHoldDrive(-68, 68, "left") },
+                                onPressStart = { controller.startHoldDrive(-trn, trn, "left") },
                                 onPressEnd = { controller.stopHoldDrive() }
                             )
                             Box(
@@ -2784,7 +2796,7 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                                 label = "Right",
                                 enabled = canDrive,
                                 active = activeTag == "right",
-                                onPressStart = { controller.startHoldDrive(68, -68, "right") },
+                                onPressStart = { controller.startHoldDrive(trn, -trn, "right") },
                                 onPressEnd = { controller.stopHoldDrive() }
                             )
                         }
@@ -2793,9 +2805,57 @@ private fun ConsoleSheetContent(controller: XiaoController) {
                             label = "Back",
                             enabled = canDrive,
                             active = activeTag == "back",
-                            onPressStart = { controller.startHoldDrive(-75, -75, "back") },
+                            onPressStart = { controller.startHoldDrive(-lin, -lin, "back") },
                             onPressEnd = { controller.stopHoldDrive() }
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                s.speedLabel,
+                                color = XiaoColors.TextMuted,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                listOf(
+                                    DriveSpeedGear.SLOW to s.speedSlow,
+                                    DriveSpeedGear.NORMAL to s.speedNormal,
+                                    DriveSpeedGear.FAST to s.speedFast
+                                ).forEach { (g, label) ->
+                                    val selected = gear == g
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(50))
+                                            .background(if (selected) XiaoColors.AccentLiveGlass else XiaoColors.GlassDark)
+                                            .border(
+                                                1.dp,
+                                                if (selected) XiaoColors.AccentLiveRim else XiaoColors.GlassRimSoft,
+                                                RoundedCornerShape(50)
+                                            )
+                                            .clickable { controller.setDriveGear(g) }
+                                            .padding(vertical = 7.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "$label · ${g.linearSpeed}",
+                                            color = if (selected) XiaoColors.AccentLive else XiaoColors.TextSecondary,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
