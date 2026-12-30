@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="./README.md"><strong>English</strong></a> ·
+  <a href="./README_JA.md"><strong>日本語</strong></a> ·
   <a href="#start">快速上手</a> ·
   <a href="#architecture">工作原理</a> ·
   <a href="#hardware">组装小车</a> ·

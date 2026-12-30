@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="./README_ZH.md"><strong>中文</strong></a> ·
+  <a href="./README_JA.md"><strong>日本語</strong></a> ·
   <a href="#start">Quick start</a> ·
   <a href="#architecture">Design</a> ·
   <a href="#hardware">Hardware</a> ·
