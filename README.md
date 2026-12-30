@@ -98,7 +98,7 @@ Say **“Give me a wave.”** The phone can match a built-in command or ask an L
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/spark-architecture-en-dark.svg">
-    <img src="./docs/assets/spark-architecture-en.svg" width="100%" alt="The LLM chooses a wave, Android checks the command, and the ESP32-S3 moves the arm and reports completion over BLE.">
+    <img src="./docs/assets/spark-architecture-en.svg" width="100%" alt="Android checks the plan from the LLM and sends a wave command over BLE. The XIAO ESP32-S3 Plus on the Seeed Studio XIAO Robot Board drives the servo and reports completion.">
   </picture>
 </p>
 

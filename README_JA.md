@@ -95,7 +95,7 @@ Web 書き込みツールは[マニフェスト](./docs/manifest.json)に従っ�
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/spark-architecture-en-dark.svg">
-    <img src="./docs/assets/spark-architecture-en.svg" width="100%" alt="スマホで指示を検証し、ESP32-S3 が腕を動かして BLE で完了を通知する仕組み（英語図解）">
+    <img src="./docs/assets/spark-architecture-en.svg" width="100%" alt="スマホが LLM の提案を確認し、BLE で指示を送ります。Seeed Studio XIAO Robot Board 上の XIAO ESP32-S3 Plus がサーボを動かし、完了を通知します（英語図解）。">
   </picture>
 </p>
 

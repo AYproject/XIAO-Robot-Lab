@@ -98,7 +98,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/spark-architecture-zh-dark.svg">
-    <img src="./docs/assets/spark-architecture-zh.svg" width="100%" alt="LLM 选择挥手动作，手机校验后通过蓝牙发给 ESP32-S3，手臂挥动后回传结果。">
+    <img src="./docs/assets/spark-architecture-zh.svg" width="100%" alt="手机校验大模型规划的挥手动作，通过 BLE 发送指令。Seeed Studio XIAO Robot Board 上的 XIAO ESP32-S3 Plus 驱动舵机并回传结果。">
   </picture>
 </p>
 

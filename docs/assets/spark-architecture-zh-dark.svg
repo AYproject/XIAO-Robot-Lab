@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="682" viewBox="0 0 1260 682" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="816" viewBox="0 0 1260 816" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
 <title id="title">轻量级具身智能 · 从语音到动作</title>
-<desc id="desc">手机调用 LLM 将打招呼的请求转成挥手动作，校验后通过低功耗蓝牙发送指令。ESP32-S3 控制手臂并回报完成。</desc>
+<desc id="desc">用大模型打招呼时，安卓手机校验动作，通过低功耗蓝牙发送挥手指令。Seeed Studio XIAO Robot Board 上的 XIAO ESP32-S3 Plus 驱动舵机并回传结果。</desc>
 <rect width="100%" height="100%" fill="#0d1117"/>
 <g fill="#E6EDF3" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" stroke-linecap="round" stroke-linejoin="round">
 <text x="630" y="66" font-size="43" font-weight="700" text-anchor="middle">轻量级具身智能 · 从语音到动作</text>
-<g id="spark" transform="translate(616 115) rotate(0) scale(0.94)"><g transform="scale(1 1)"><rect x="78" y="313" width="41" height="80" rx="12" stroke="#E6EDF3" stroke-width="4.5" fill="#E6EDF3"/><rect x="91" y="317" width="23" height="72" rx="8" stroke="#E6EDF3" stroke-width="2.8" fill="#0d1117"/><path d="M95 326 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 336 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 346 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 356 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 366 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 376 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M85 328v43" stroke="#0d1117" stroke-width="2.5" fill="none"/><rect x="56" y="283" width="53" height="66" rx="8" stroke="#E6EDF3" stroke-width="4" fill="#E6EDF3"/><path d="M73 299H115L119 319H74Z" stroke="#E6EDF3" stroke-width="4" fill="#0d1117"/></g>
+<g id="spark" transform="translate(614 157) rotate(0) scale(1.08)"><g transform="scale(1 1)"><rect x="78" y="313" width="41" height="80" rx="12" stroke="#E6EDF3" stroke-width="4.5" fill="#E6EDF3"/><rect x="91" y="317" width="23" height="72" rx="8" stroke="#E6EDF3" stroke-width="2.8" fill="#0d1117"/><path d="M95 326 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 336 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 346 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 356 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 366 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 376 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M85 328v43" stroke="#0d1117" stroke-width="2.5" fill="none"/><rect x="56" y="283" width="53" height="66" rx="8" stroke="#E6EDF3" stroke-width="4" fill="#E6EDF3"/><path d="M73 299H115L119 319H74Z" stroke="#E6EDF3" stroke-width="4" fill="#0d1117"/></g>
 <g transform="scale(-1 1)"><rect x="78" y="313" width="41" height="80" rx="12" stroke="#E6EDF3" stroke-width="4.5" fill="#E6EDF3"/><rect x="91" y="317" width="23" height="72" rx="8" stroke="#E6EDF3" stroke-width="2.8" fill="#0d1117"/><path d="M95 326 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 336 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 346 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 356 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 366 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M95 376 l15 -1" stroke="#E6EDF3" stroke-width="2.7" fill="none"/><path d="M85 328v43" stroke="#0d1117" stroke-width="2.5" fill="none"/><rect x="56" y="283" width="53" height="66" rx="8" stroke="#E6EDF3" stroke-width="4" fill="#E6EDF3"/><path d="M73 299H115L119 319H74Z" stroke="#E6EDF3" stroke-width="4" fill="#0d1117"/></g>
 <rect x="-95" y="167" width="190" height="146" rx="11" stroke="#E6EDF3" stroke-width="4" fill="#E6EDF3"/><rect x="-83" y="178" width="166" height="122" rx="9" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><g transform="scale(1 1)"><path d="M110 193 L158 173 L174 132" stroke="#E6EDF3" stroke-width="29" fill="none"/><path d="M110 193 L158 173 L174 132" stroke="#0d1117" stroke-width="20" fill="none"/><path d="M145 173L166 117Q169 110 182 114L195 121L171 182L152 190Z" stroke="#E6EDF3" stroke-width="4" fill="#0d1117"/><path d="M176 127l7 3 M172 136l7 3 M169 145l7 3" stroke="#E6EDF3" stroke-width="3" fill="none"/><g transform="translate(182 121) rotate(198) scale(0.9)"><rect x="-10" y="-14" width="20" height="24" rx="3" stroke="#E6EDF3" stroke-width="3" fill="#E6EDF3"/><path d="M-19 0H19L29 12V37L18 49L11 43L18 32V17H-18V32L-11 43L-18 49L-29 37V12Z" stroke="#E6EDF3" stroke-width="4" fill="#0d1117"/><path d="M-16 9h32" stroke="#E6EDF3" stroke-width="2.8" fill="none"/></g>
 <circle cx="158" cy="175" r="13" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><circle cx="158" cy="175" r="4.68" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><path d="M148 89q-8 -11 -8 -25 M138 96q-11 -14 -11 -30 M223 101q8 10 8 20 M234 96q9 10 10 23" stroke="#E6EDF3" stroke-width="3.7" fill="none"/><rect x="80" y="165" width="41" height="54" rx="9" stroke="#E6EDF3" stroke-width="3.8" fill="#0d1117"/><path d="M85 210H116" stroke="#E6EDF3" stroke-width="2.4" fill="none"/><circle cx="110" cy="191" r="16" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><circle cx="110" cy="191" r="5.76" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/></g>
@@ -17,34 +17,76 @@
 <rect x="-18" y="311" width="36" height="10" rx="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="-11" cy="316" r="2.3" stroke="#E6EDF3" stroke-width="0" fill="#0d1117"/><circle cx="-3" cy="316" r="2.3" stroke="#E6EDF3" stroke-width="0" fill="#0d1117"/><path d="M-139 395H139 M-153 395H-148 M150 395H160" stroke="#E6EDF3" stroke-width="3.3" fill="none"/><g transform="translate(-128 67) rotate(0) scale(0.96)"><path d="M0 -17 Q1 -3 13 0 Q1 2 0 17 Q-1 3 -13 0 Q-1 -2 0 -17Z" stroke="#E6EDF3" stroke-width="2.5" fill="#E6EDF3"/></g>
 <g transform="translate(-155 91) rotate(0) scale(0.56)"><path d="M0 -17 Q1 -3 13 0 Q1 2 0 17 Q-1 3 -13 0 Q-1 -2 0 -17Z" stroke="#E6EDF3" stroke-width="2.5" fill="#E6EDF3"/></g>
 </g>
-<g id="app" transform="translate(53 167) rotate(0) scale(1)"><text x="0" y="0" font-size="38" font-weight="700" text-anchor="start">安卓手机 + LLM</text>
-<text x="1" y="40" font-size="24" font-weight="500" text-anchor="start">云端或自托管模型</text>
+<g id="app" transform="translate(210 141) rotate(0) scale(1)"><text x="0" y="0" font-size="35" font-weight="700" text-anchor="middle">安卓手机 + LLM</text>
+<text x="1" y="40" font-size="22" font-weight="500" text-anchor="middle">云端或自托管模型</text>
 </g>
-<g id="controller" transform="translate(902 167) rotate(0) scale(1)"><text x="0" y="0" font-size="38" font-weight="700" text-anchor="start">ESP32-S3</text>
-<text x="1" y="40" font-size="24" font-weight="500" text-anchor="start">XIAO Robot Kit</text>
+<g id="model" transform="translate(210 305)" stroke="#E6EDF3" stroke-width="4.5" fill="none">
+    <path d="M-78 67C-154 67-156-33-85-40C-66-128 65-121 78-31C153-36 157 67 86 67Z" fill="#182838"/>
+    <g stroke="none" fill="#E6EDF3"><path d="M-4-68Q0-38 26-35Q0-31-4-3Q-9-31-34-35Q-9-38-4-68Z"/><path d="M32-65Q34-51 49-49Q34-46 32-32Q29-46 16-49Q29-51 32-65Z"/>
+    <text x="0" y="41" font-size="41" font-weight="700" text-anchor="middle" letter-spacing="-1">LLM</text></g>
+    <path d="M-47 67v18m94-18v18M0 67v29" stroke-width="3.2"/><g fill="#E6EDF3" stroke="none"><circle cx="-47" cy="86" r="5"/><circle cx="47" cy="86" r="5"/><circle cy="97" r="5"/></g>
+  </g>
+<g id="controller" transform="translate(1040 141)" text-anchor="middle"><text font-size="35" font-weight="700" letter-spacing="-0.85">XIAO ESP32-S3 Plus</text>
+<text y="40" font-size="22">Seeed Studio XIAO Robot Board</text>
 </g>
-<g id="item-0" transform="translate(76 281) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M-14 -16h28q6 0 6 6v14q0 6 -6 6H-1L-11 18V10h-3q-6 0 -6 -6v-14q0 -6 6 -6Z" stroke="#E6EDF3" stroke-width="3" fill="none"/><circle cx="-9" cy="-3" r="2.2" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="0" cy="-3" r="2.2" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="9" cy="-3" r="2.2" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/></g>
+<g id="robot-board" transform="translate(945 211)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Seeed Studio XIAO Robot Board · XIAO ESP32-S3 Plus</title>
+  <rect x="0" y="0" width="190" height="198" rx="10" fill="#262b32" stroke="#87919a"/>
+  <path d="M26 12V37H51L63 49H126L135 39H166V12M22 65H49L71 87V133L92 154H162M22 162H44L60 146V111M165 88H154L145 97V163L137 171H98" stroke="#536169" stroke-width="1.6" fill="none"/>
+  <circle cx="11" cy="11" r="6.5" fill="#fcfcfd" stroke="#8c939a" stroke-width="3"/><circle cx="179" cy="11" r="6.5" fill="#fcfcfd" stroke="#8c939a" stroke-width="3"/><circle cx="11" cy="187" r="6.5" fill="#fcfcfd" stroke="#8c939a" stroke-width="3"/><circle cx="179" cy="187" r="6.5" fill="#fcfcfd" stroke="#8c939a" stroke-width="3"/>
+  <g id="connectors" fill="#faf9f4" stroke="#a9acaa" stroke-width="1">
+    <g transform="translate(25 0)"><rect width="29" height="23" rx="2"/><path d="M8 5H21M8 23v6M14 23v6M20 23v6" stroke="#a8a7a6" stroke-width="3"/></g><g transform="translate(137 0)"><rect width="29" height="23" rx="2"/><path d="M8 5H21M8 23v6M14 23v6M20 23v6" stroke="#a8a7a6" stroke-width="3"/></g><g transform="translate(-1 104)"><rect width="34" height="32" rx="2"/><path d="M6 6V26M34 7h6M34 13h6M34 19h6M34 25h6" stroke="#a8a7a6" stroke-width="3"/></g><g transform="translate(-1 142)"><rect width="34" height="32" rx="2"/><path d="M6 6V26M34 7h6M34 13h6M34 19h6M34 25h6" stroke="#a8a7a6" stroke-width="3"/></g><g transform="translate(157 104)"><rect width="34" height="32" rx="2"/><path d="M28 6V26M0 7h-6M0 13h-6M0 19h-6M0 25h-6" stroke="#a8a7a6" stroke-width="3"/></g><g transform="translate(157 142)"><rect width="34" height="32" rx="2"/><path d="M28 6V26M0 7h-6M0 13h-6M0 19h-6M0 25h-6" stroke="#a8a7a6" stroke-width="3"/></g>
+    <path d="M1 21H13V51H1ZM1 54H11V67H1ZM1 73H13V101H1ZM189 21H177V51H189ZM189 54H179V67H189ZM189 73H177V101H189Z"/>
+    <rect x="111" y="178" width="24" height="20" rx="2"/>
+  </g>
+  <g fill="#13181d" stroke="#798084" stroke-width="1">
+    <rect x="27" y="42" width="13" height="13" rx="1"/><rect x="45" y="44" width="12" height="7" rx="1"/><rect x="23" y="75" width="17" height="9" rx="1"/><rect x="137" y="38" width="13" height="12" rx="1"/><rect x="145" y="74" width="18" height="10" rx="1"/><rect x="88" y="76" width="16" height="20" rx="1"/><rect x="87" y="112" width="11" height="15" rx="1"/><rect x="54" y="153" width="12" height="14" rx="1"/><rect x="76" y="145" width="10" height="9" rx="1"/><rect x="147" y="181" width="19" height="8" rx="1"/><rect x="104" y="137" width="9" height="11" rx="1"/>
+  </g>
+  <g stroke="#cec9c2" stroke-width="3" fill="none">
+    <path d="M29 62h4m7 0h6m-1-6h6m-5 15h7M22 99h7m7 0h5M136 57h7m6 0h4m5 0h5m-23 8h8M49 109h5m-5 6h4m19-8h4m-4 7h6M65 134h8m-8 6h8M43 145h4m-4 6h4m26 9h4m8 0h5m13 0h6m8 0h9m8 0h4"/>
+  </g>
+  <g fill="#9b9c9e" stroke="#101419" stroke-width="1.4">
+    <rect x="111" y="89" width="20" height="20" rx="2"/><rect x="111" y="112" width="18" height="16" rx="2"/>
+    <rect x="131" y="136" width="8" height="13"/><rect x="119" y="136" width="8" height="13"/>
+  </g>
+  <g fill="#eee" stroke="none" font-family="Arial,sans-serif">
+    <text x="19" y="88" font-size="8" font-weight="bold">seeed studio</text>
+    <text x="19" y="96" font-size="6">XIAO Robot Board</text>
+  </g>
+  <g transform="translate(70 73)"><circle r="9" fill="#f3f3f3" stroke="#aaa"/><path d="M-7 -5Q0-13 7-5Z" fill="#e85157" stroke="none"/><path d="M-3 1H3" stroke="#e85157"/></g><g transform="translate(121 73)"><circle r="9" fill="#f3f3f3" stroke="#aaa"/><path d="M-7 -5Q0-13 7-5Z" fill="#e85157" stroke="none"/><path d="M-3 1H3" stroke="#e85157"/></g><g transform="translate(52 125)"><circle r="9" fill="#f3f3f3" stroke="#aaa"/><path d="M-7 -5Q0-13 7-5Z" fill="#e85157" stroke="none"/><path d="M-3 1H3" stroke="#e85157"/></g>
+  <g id="xiao-esp32-s3-plus">
+    <rect x="68" y="1" width="54" height="62" rx="5" fill="#15191d" stroke="#686b6f"/>
+    <path d="M72 8V57M118 8V57" stroke="#d8aa65" stroke-width="4.5" stroke-dasharray="0.5 6.8"/>
+    <rect x="77" y="20" width="36" height="35" rx="2" fill="#eceeec" stroke="#afb4b4"/>
+    <text x="95" y="31" fill="#383a3c" font-family="Arial,sans-serif" text-anchor="middle" font-size="6.5" font-weight="bold">XIAO</text>
+    <path d="M83 36H107M83 40H104M83 44H96" stroke="#90938f" stroke-width="1.6"/>
+  </g>
+  <path fill="#e0e1e2" stroke="#a4a9ac" d="M83 -2H107V17H83ZM77 179H101V199H77ZM36 182H65V197H36Z"/>
+  <path d="M86 1H104M80 196H98M42 194H59" stroke="#777" stroke-width="3"/>
+  <path d="M144 197h10v5h-10zM160 197h10v5h-10z" fill="#212427" stroke="#8f9599"/>
+</g>
+<g id="item-0" transform="translate(67 459) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M-14 -16h28q6 0 6 6v14q0 6 -6 6H-1L-11 18V10h-3q-6 0 -6 -6v-14q0 -6 6 -6Z" stroke="#E6EDF3" stroke-width="3" fill="none"/><circle cx="-9" cy="-3" r="2.2" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="0" cy="-3" r="2.2" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="9" cy="-3" r="2.2" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/></g>
 <text x="43" y="9" font-size="27" font-weight="500" text-anchor="start">“打个招呼吧！”</text>
 </g>
-<g id="item-1" transform="translate(76 349) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><g transform="translate(-3 2) rotate(0) scale(1.04)"><path d="M0 -17 Q1 -3 13 0 Q1 2 0 17 Q-1 3 -13 0 Q-1 -2 0 -17Z" stroke="#E6EDF3" stroke-width="2.5" fill="#E6EDF3"/></g>
+<g id="item-1" transform="translate(67 513) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><g transform="translate(-3 2) rotate(0) scale(1.04)"><path d="M0 -17 Q1 -3 13 0 Q1 2 0 17 Q-1 3 -13 0 Q-1 -2 0 -17Z" stroke="#E6EDF3" stroke-width="2.5" fill="#E6EDF3"/></g>
 <g transform="translate(13 -13) rotate(0) scale(0.46)"><path d="M0 -17 Q1 -3 13 0 Q1 2 0 17 Q-1 3 -13 0 Q-1 -2 0 -17Z" stroke="#E6EDF3" stroke-width="2.5" fill="#E6EDF3"/></g>
 <g transform="translate(14 13) rotate(0) scale(0.34)"><path d="M0 -17 Q1 -3 13 0 Q1 2 0 17 Q-1 3 -13 0 Q-1 -2 0 -17Z" stroke="#E6EDF3" stroke-width="2.5" fill="#E6EDF3"/></g>
 </g>
 <text x="43" y="9" font-size="27" font-weight="500" text-anchor="start">LLM 选择挥手动作</text>
 </g>
-<g id="item-2" transform="translate(76 417) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M0 -19Q7 -13 16 -12V-2Q16 12 0 19Q-16 12 -16 -2V-12Q-7 -13 0 -19Z M-7 0L-2 5L7 -5" stroke="#E6EDF3" stroke-width="3.3" fill="none"/></g>
+<g id="item-2" transform="translate(67 567) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M0 -19Q7 -13 16 -12V-2Q16 12 0 19Q-16 12 -16 -2V-12Q-7 -13 0 -19Z M-7 0L-2 5L7 -5" stroke="#E6EDF3" stroke-width="3.3" fill="none"/></g>
 <text x="43" y="9" font-size="27" font-weight="500" text-anchor="start">手机校验指令</text>
 </g>
-<g id="item-3" transform="translate(922 281) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M-17 16h31M-10 16l2 -8 12 -11 -12 -10 M9 -3l5 4 M9 5l5 -4 6 2" stroke="#E6EDF3" stroke-width="3.2" fill="none"/><circle cx="-8" cy="-12" r="5" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><circle cx="4" cy="-4" r="5" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><path d="M-13 15v-5a6 6 0 0 1 12 0v5" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/></g>
+<g id="item-3" transform="translate(906 459) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M-17 16h31M-10 16l2 -8 12 -11 -12 -10 M9 -3l5 4 M9 5l5 -4 6 2" stroke="#E6EDF3" stroke-width="3.2" fill="none"/><circle cx="-8" cy="-12" r="5" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><circle cx="4" cy="-4" r="5" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/><path d="M-13 15v-5a6 6 0 0 1 12 0v5" stroke="#E6EDF3" stroke-width="3" fill="#0d1117"/></g>
 <text x="43" y="9" font-size="27" font-weight="500" text-anchor="start">驱动手臂挥手</text>
 </g>
-<g id="item-4" transform="translate(922 349) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M-16 -6L-7 -15 M-16 -6L-7 3 M-16 -6H7Q18 -6 18 5T7 16H-6" stroke="#E6EDF3" stroke-width="3.5" fill="none"/></g>
+<g id="item-4" transform="translate(906 513) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M-16 -6L-7 -15 M-16 -6L-7 3 M-16 -6H7Q18 -6 18 5T7 16H-6" stroke="#E6EDF3" stroke-width="3.5" fill="none"/></g>
 <text x="43" y="9" font-size="27" font-weight="500" text-anchor="start">反馈执行结果</text>
 </g>
-<g id="item-5" transform="translate(922 417) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M0 -19Q7 -13 16 -12V-2Q16 12 0 19Q-16 12 -16 -2V-12Q-7 -13 0 -19Z M-7 0L-2 5L7 -5" stroke="#E6EDF3" stroke-width="3.3" fill="none"/></g>
+<g id="item-5" transform="translate(906 567) rotate(0) scale(1)"><g transform="translate(0 0) rotate(0) scale(0.91)"><path d="M0 -19Q7 -13 16 -12V-2Q16 12 0 19Q-16 12 -16 -2V-12Q-7 -13 0 -19Z M-7 0L-2 5L7 -5" stroke="#E6EDF3" stroke-width="3.3" fill="none"/></g>
 <text x="43" y="9" font-size="27" font-weight="500" text-anchor="start">断连时车轮停转</text>
 </g>
-<g transform="translate(0 80) rotate(0) scale(1)"><path d="M211 406V469Q211 486 228 486H250 M175 406V517Q175 534 192 534H230 M1049 406V469Q1049 486 1032 486H1010 M1085 406V517Q1085 534 1068 534H1030" stroke="#E6EDF3" stroke-width="2.8" fill="none"/><circle cx="211" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="1049" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="175" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="1085" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><g transform="translate(555 444) rotate(0) scale(0.91)"><path d="M-10 -10L10 9L0 18V-18L10 -9L-10 10" stroke="#E6EDF3" stroke-width="3.5" fill="none"/></g>
+<g transform="translate(0 219) rotate(0) scale(1)"><path d="M211 406V469Q211 486 228 486H250 M175 406V517Q175 534 192 534H230 M1049 406V469Q1049 486 1032 486H1010 M1085 406V517Q1085 534 1068 534H1030" stroke="#E6EDF3" stroke-width="2.8" fill="none"/><circle cx="211" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="1049" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="175" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><circle cx="1085" cy="406" r="5" stroke="#E6EDF3" stroke-width="0" fill="#E6EDF3"/><g transform="translate(555 444) rotate(0) scale(0.91)"><path d="M-10 -10L10 9L0 18V-18L10 -9L-10 10" stroke="#E6EDF3" stroke-width="3.5" fill="none"/></g>
 <text x="649" y="453" font-size="26" font-weight="700" text-anchor="middle">低功耗蓝牙</text>
 <path d="M250 486H992" stroke="#E6EDF3" stroke-width="2.8" fill="none"/><g transform="translate(992 486) rotate(0) scale(1)"><path d="M-14 -6L0 0L-14 6Z" stroke="#E6EDF3" stroke-width="2.2" fill="#E6EDF3"/></g>
 <path d="M1030 534H230" stroke="#E6EDF3" stroke-width="2.8" fill="none"/><g transform="translate(230 534) rotate(180) scale(1)"><path d="M-14 -6L0 0L-14 6Z" stroke="#E6EDF3" stroke-width="2.2" fill="#E6EDF3"/></g>
