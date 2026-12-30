@@ -191,3 +191,11 @@ If Spark gave your phone a second life, [give the project a star](https://github
 Copyright 2026 AYproject
 
 Code is available under [Apache 2.0](./LICENSE). The [3D enclosure by Seeed Studio](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design) has its own CC BY-NC-SA 4.0 license. The firmware builds on [XIAO Robot Kit Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky). Thanks to [@flaviomartil](https://github.com/AYproject/XIAO-Robot-Lab/pull/6) for improving the Ollama guide.
+
+## Disclaimer
+
+XIAO Robot Lab is an independent open-source robotics project. We have not issued or endorsed any cryptocurrency, token, or NFT.
+
+Any third-party tokens using our project name, logo, GitHub repository, or developer identities are unaffiliated with this project.
+
+We do not ask anyone to connect a wallet, claim creator fees, or participate in token-related activities.

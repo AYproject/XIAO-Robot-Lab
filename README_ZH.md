@@ -191,3 +191,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Copyright 2026 AYproject
 
 代码采用 [Apache 2.0](./LICENSE) 许可。[Seeed Studio 的 3D 外壳模型](https://makerworld.com/en/models/3722585-xiao-robot-kit-3d-enclosure-reference-design)另行采用 CC BY-NC-SA 4.0 许可。固件基于 [XIAO Robot Kit Sticky](https://github.com/AYproject/XIAO-Robot-Kit-Sticky)。感谢 [@flaviomartil](https://github.com/AYproject/XIAO-Robot-Lab/pull/6) 完善 Ollama 指南。
+
+## 免责声明
+
+XIAO Robot Lab 是一个独立的开源机器人项目。我们从未发行或背书任何加密货币、代币或 NFT。
+
+任何使用本项目名称、标识、GitHub 仓库地址或开发者身份发行的第三方代币，均与本项目无关。
+
+我们不会要求任何人连接加密钱包、领取创作者手续费或参与任何代币相关活动。
